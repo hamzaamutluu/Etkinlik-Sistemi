@@ -1,0 +1,5 @@
+.venv/
+__pycache__/
+*.pyc
+ahm_organizasyon.db
+.pytest_cache/
