@@ -1,0 +1,188 @@
+{% extends "base.html" %}
+{% block title %}Planla &amp; Algoritmik Teklif Al | AhmOrganizasyon{% endblock %}
+
+{% block content %}
+  <div class="page-banner">
+    <div class="container">
+      <div class="breadcrumb"><a href="/">Ana Sayfa</a> <span>›</span> <span>Planla &amp; Teklif Al</span></div>
+      <h1 class="section-title">
+        Planla. Seç. <span class="serif-italic" style="color:var(--champagne);">Kutla.</span>
+      </h1>
+      <p style="color:rgba(250,246,240,0.82); max-width:650px; margin-top:10px;">
+        Organizasyon türünüzü, kişi sayınızı ve ek hizmetlerinizi belirleyin; sistem anlık bütçe kırılımını hesaplasın ve benzersiz <strong>AHM-XXX</strong> kodunuzu üretsin.
+      </p>
+    </div>
+  </div>
+
+  <section class="planner-section" style="padding-top:52px;">
+    <div class="container">
+      <!-- Created Event Confirmation Banner (hidden until submit) -->
+      <div id="createdSuccessBanner" style="display:none; background:linear-gradient(135deg, #166B3A, #0E4726); color:#fff; border-radius:22px; padding:26px 30px; margin-bottom:32px; box-shadow:var(--shadow-md);">
+        <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:16px;">
+          <div>
+            <small style="text-transform:uppercase; letter-spacing:0.1em; font-weight:800; color:#A7F3D0;">✓ Veritabanına Kaydedildi</small>
+            <h3 id="createdBannerTitle" style="font-size:1.45rem; margin:4px 0;">Organizasyonunuz Oluşturuldu!</h3>
+            <p id="createdBannerMeta" style="font-size:0.92rem; opacity:0.9;"></p>
+          </div>
+          <div style="display:flex; gap:10px; flex-wrap:wrap;">
+            <a id="createdGoInvitation" href="/davetiye" class="btn btn-champagne btn-sm">3B Dijital Davetiyeyi Aç →</a>
+            {% if current_user %}
+            <a href="/hesabim?sekme=siparisler" class="btn btn-ghost-light btn-sm">📋 Hesabım • Siparişimi Düzenle</a>
+            {% else %}
+            <a href="/giris" class="btn btn-ghost-light btn-sm">Giriş Yap &amp; Siparişini Yönet</a>
+            {% endif %}
+          </div>
+        </div>
+      </div>
+
+      <div class="timeline-track">
+        <div class="t-step active">01 • Kategorini &amp; Paketini Planla</div>
+        <div class="t-line"></div>
+        <div class="t-step active">02 • Detayları &amp; Kapasiteyi Seç</div>
+        <div class="t-line"></div>
+        <div class="t-step">03 • Kaydet &amp; Kutla ★</div>
+      </div>
+
+      <div class="planner-layout">
+        <form class="planner-form-card" id="createEventForm" onsubmit="submitNewEvent(event)">
+          <div class="field">
+            <label>1. Organizasyon Kategorisi Seçin</label>
+            <div class="cat-selector-pills" id="plannerCatPills">
+              {% for cat in categories %}
+              <button
+                type="button"
+                class="cat-sel-btn {% if cat.slug == selected_cat_slug %}active{% endif %}"
+                data-cat-id="{{ cat.id }}"
+                data-cat-slug="{{ cat.slug }}"
+                data-cat-title="{{ cat.title }}"
+                onclick="setPlannerCategory({{ cat.id }}, '{{ cat.slug }}', '{{ cat.title }}', this)">
+                {{ cat.title }}
+              </button>
+              {% endfor %}
+            </div>
+          </div>
+
+          <div class="form-grid-2">
+            <div class="field">
+              <label for="plannerPackageSelect">2. Hazır Konsept Paketi</label>
+              <select id="plannerPackageSelect" onchange="onPackageDropdownChange()"></select>
+            </div>
+            <div class="field">
+              <label for="evDate">3. Planlanan Etkinlik Tarihi</label>
+              <input type="date" id="evDate" value="2027-10-15" required />
+            </div>
+          </div>
+
+          <div class="form-grid-2">
+            <div class="field">
+              <label for="evTitle">4. Etkinlik Başlığı / Adı *</label>
+              <input type="text" id="evTitle" value="{{ request.args.get('baslik', '') }}" placeholder="Örn: Selin &amp; Can Düğünü, 25. Yaş Partisi veya Gala Yemeği" required />
+            </div>
+            <div class="field">
+              <label for="evVenue">5. Mekan / Salon Tercihi</label>
+              <input type="text" id="evVenue" placeholder="Örn: Tarihi Kemerli Bordo Düğün Salonu" required />
+            </div>
+          </div>
+
+          <div class="field">
+            <label for="evGuestsRange">
+              6. Katılımcı / Davetli Kapasitesi:
+              <strong id="evGuestsDisplay" style="color:var(--burgundy); font-size:1.02rem;">200 Kişi</strong>
+              <small style="color:var(--muted); font-weight:600; margin-left:8px;">(300+ kişide otomatik %10 ölçek indirimi)</small>
+            </label>
+            <input
+              type="range"
+              id="evGuestsRange"
+              min="20"
+              max="2000"
+              step="10"
+              value="200"
+              style="width:100%; accent-color:var(--burgundy);"
+              oninput="onGuestSliderChange(this.value)" />
+          </div>
+
+          <div class="field">
+            <label>7. Ek Tasarım &amp; Teknik Prodüksiyon Hizmetleri</label>
+            <div class="addons-grid" id="plannerAddonsGrid">
+              {% for addon_name, addon_price in overview.addon_catalog.items() %}
+              <label class="addon-box">
+                <span class="addon-left">
+                  <input
+                    type="checkbox"
+                    value="{{ addon_name }}"
+                    {% if loop.index <= 2 %}checked{% endif %}
+                    onchange="recalculateQuote()" />
+                  <span>{{ addon_name }}</span>
+                </span>
+                <span class="addon-price">+{{ "{:,.0f}".format(addon_price).replace(",", ".") }} ₺</span>
+              </label>
+              {% endfor %}
+            </div>
+          </div>
+
+          <div class="form-grid-2">
+            <div class="field">
+              <label for="evOrgName">8. Organizasyon Sahibi Ad Soyad *</label>
+              <input type="text" id="evOrgName" value="{{ current_user.full_name if current_user else '' }}" placeholder="Adınız Soyadınız" required />
+            </div>
+            <div class="field">
+              <label for="evOrgPhone">9. Telefon &amp; E-posta</label>
+              <input type="text" id="evOrgPhone" value="{{ ((current_user.phone or '0532 000 00 00') ~ ' • ' ~ current_user.email) if current_user else '' }}" placeholder="0532 000 00 00 • ad@ornek.com" required />
+            </div>
+          </div>
+
+          <div class="field" style="margin-bottom:0;">
+            <label for="evNotes">10. Özel Konsept, Menü veya Sahne Notları</label>
+            <textarea id="evNotes" rows="2" placeholder="Menü tercihi, pasta yazısı, müzik tarzı veya özel talepleriniz..."></textarea>
+          </div>
+        </form>
+
+        <aside class="quote-card">
+          <div class="eyebrow on-dark" style="margin-bottom:12px;"><span class="dot"></span> Canlı Algoritmik Teklif</div>
+          <h3 id="quoteCatTitle">Düğün Salonu &amp; Nişan</h3>
+          <p id="quotePkgName" style="font-size:0.86rem; color:rgba(250,246,240,0.75);"></p>
+
+          <div class="quote-lines">
+            <div class="q-row">
+              <span>Paket Taban Hizmet Bedeli</span>
+              <strong id="qBasePrice">0 ₺</strong>
+            </div>
+            <div class="q-row">
+              <span id="qGuestLabel">Katılımcı Maliyeti (200 Kişi)</span>
+              <strong id="qGuestCost">0 ₺</strong>
+            </div>
+            <div class="q-row discount" id="qDiscountRow" style="display:none;">
+              <span>300+ Kişi Ölçek Avantajı (%10)</span>
+              <strong id="qDiscountVal">-0 ₺</strong>
+            </div>
+            <div class="q-row">
+              <span>Ek Prodüksiyon &amp; Tasarım</span>
+              <strong id="qAddonsCost">0 ₺</strong>
+            </div>
+            <div class="q-row discount" id="qWheelDiscountRow" style="display:none;">
+              <span id="qWheelDiscountLabel">🎁 İlk Alışveriş Çark İndirimi</span>
+              <strong id="qWheelDiscountVal">-0 ₺</strong>
+            </div>
+          </div>
+
+          <div class="quote-total-box">
+            <span>Tahmini Toplam Bütçe</span>
+            <strong id="qTotalBudget">0 ₺</strong>
+          </div>
+
+          <button type="submit" form="createEventForm" class="btn btn-champagne" style="width:100%; font-size:1rem; padding:15px 24px;">
+            Etkinliği Oluştur &amp; Kaydet →
+          </button>
+        </aside>
+      </div>
+    </div>
+  </section>
+{% endblock %}
+
+{% block scripts %}
+<script>
+  window.INITIAL_PACKAGES = {{ packages|tojson }};
+  window.PRE_SELECTED_CAT_SLUG = {{ selected_cat_slug|tojson }};
+  window.PRE_SELECTED_PKG_ID = {{ selected_pkg_id|tojson }};
+</script>
+{% endblock %}

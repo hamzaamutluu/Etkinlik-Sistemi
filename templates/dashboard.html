@@ -1,0 +1,269 @@
+{% extends "base.html" %}
+{% block title %}Canlı Yönetim Paneli (CRUD) | AhmOrganizasyon{% endblock %}
+
+{% block content %}
+  <div class="page-banner">
+    <div class="container">
+      <div class="breadcrumb"><a href="/">Ana Sayfa</a> <span>›</span> <span>Yönetim Paneli (CRUD)</span></div>
+      <div style="display:flex; justify-content:space-between; align-items:flex-end; flex-wrap:wrap; gap:20px;">
+        <div>
+          <h1 class="section-title">
+            Tüm organizasyonlar, <span class="serif-italic" style="color:var(--champagne);">tek ekranda.</span>
+          </h1>
+          <p style="color:rgba(250,246,240,0.82); max-width:640px; margin-top:8px;">
+            SQLite veritabanındaki tüm etkinlik kayıtlarını durum ve kategori butonlarıyla filtreleyin, LCV katılımcılarını inceleyin, düzenleyin veya silin.
+          </p>
+        </div>
+        <a href="/planla" class="btn btn-champagne">+ Yeni Organizasyon Ekle</a>
+      </div>
+    </div>
+  </div>
+
+  <section style="background:var(--off-white); padding-top:48px;">
+    <div class="container">
+      {% if current_user and current_user.is_admin %}
+      <div class="admin-session-banner">
+        <div style="display:flex; align-items:center; gap:14px;">
+          <span class="admin-banner-icon">👑</span>
+          <div>
+            <div style="display:flex; align-items:center; gap:10px; flex-wrap:wrap;">
+              <strong style="font-size:1.05rem; color:var(--off-white);">Yönetici Oturumu Aktif: {{ current_user.full_name }}</strong>
+              <span class="admin-role-tag">KURUCU YÖNETİCİ • TAM YETKİ</span>
+            </div>
+            <small style="color:rgba(250,246,240,0.82);">Tüm organizasyonları düzenleme, onaylama, silme ve LCV kayıtlarını yönetme yetkisine sahipsiniz.</small>
+          </div>
+        </div>
+        <a href="/hesabim" class="btn btn-champagne btn-sm">Yönetici Profilim &amp; Üyeler →</a>
+      </div>
+      {% else %}
+      <div class="guest-session-banner">
+        <div>
+          <strong style="color:var(--burgundy-dark);">👑 Yönetici Hesabı Bildirimi:</strong>
+          <span style="color:var(--muted); font-size:0.9rem;"> Yönetici kimliğinizle işlem yapmak için hesabınıza giriş yapabilirsiniz.</span>
+        </div>
+        <a href="/giris" class="btn btn-burgundy btn-sm">Yönetici Girişi Yap →</a>
+      </div>
+      {% endif %}
+
+      <!-- KPI Summary Cards -->
+      <div class="quick-nav-cards" style="margin-bottom:30px;">
+        <div class="stat-card">
+          <strong id="kpiTotalEvents">{{ overview.total_events }}</strong>
+          <span>toplam kayıtlı etkinlik</span>
+        </div>
+        <div class="stat-card">
+          <strong id="kpiTotalRsvp">{{ overview.total_rsvp }}</strong>
+          <span>onaylı LCV katılımcısı</span>
+        </div>
+        <div class="stat-card">
+          <strong>{{ overview.total_capacity }}</strong>
+          <span>toplam salon kapasitesi</span>
+        </div>
+        <div class="stat-card">
+          <strong>{{ "{:,.0f}".format(overview.total_budget).replace(",", ".") }} ₺</strong>
+          <span>toplam planlanan hacim</span>
+        </div>
+      </div>
+
+      <div class="crud-panel" style="box-shadow:var(--shadow-md); border:1.5px solid var(--border);">
+        <div class="crud-toolbar">
+          <div class="status-pills" id="crudStatusPills">
+            <button class="st-pill active" data-status="all" onclick="setCrudStatusFilter('all', this)">Tümü</button>
+            <button class="st-pill" data-status="Planlamada" onclick="setCrudStatusFilter('Planlamada', this)">Planlamada</button>
+            <button class="st-pill" data-status="Mekan Onaylı" onclick="setCrudStatusFilter('Mekan Onaylı', this)">Mekan Onaylı</button>
+            <button class="st-pill" data-status="Kutlamaya Hazır" onclick="setCrudStatusFilter('Kutlamaya Hazır', this)">Kutlamaya Hazır</button>
+            <button class="st-pill" data-status="Tamamlandı" onclick="setCrudStatusFilter('Tamamlandı', this)">Tamamlandı</button>
+          </div>
+
+          <div class="crud-controls-right">
+            <select id="crudCatFilter" onchange="refreshEventsTable()">
+              <option value="all">Tüm Kategoriler (8)</option>
+              {% for cat in categories %}
+              <option value="{{ cat.slug }}">{{ cat.title }}</option>
+              {% endfor %}
+            </select>
+            <input type="text" id="crudSearchInput" placeholder="Kod, başlık, mekan veya kişi ara..." oninput="refreshEventsTable()" />
+          </div>
+        </div>
+
+        <div class="table-wrap">
+          <table class="crud-table">
+            <thead>
+              <tr>
+                <th>Takip Kodu</th>
+                <th>Kategori</th>
+                <th>Etkinlik &amp; Mekan</th>
+                <th>Tarih &amp; Yetkili</th>
+                <th>LCV / Kapasite</th>
+                <th>Tahmini Bütçe</th>
+                <th>Durum</th>
+                <th>İşlemler (CRUD)</th>
+              </tr>
+            </thead>
+            <tbody id="eventsTableBody"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- KURUCUYA ÖZEL: TÜM ÜYELER, DİJİTAL DÜĞÜN DAVETİYELERİ VE BİLETLER -->
+      <div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(330px, 1fr)); gap:22px; margin-top:32px;">
+        <div class="planner-form-card">
+          <div class="eyebrow"><span class="dot"></span> 👥 Kayıtlı Tüm Üyeler ({{ all_users|length }})</div>
+          <div style="display:grid; gap:10px; max-height:320px; overflow-y:auto;">
+            {% for u in all_users %}
+            <div class="admin-user-row {% if u.is_admin %}is-admin-row{% endif %}">
+              <div>
+                <strong style="font-size:0.92rem; color:var(--burgundy-dark);">
+                  {% if u.is_admin %}👑 {% else %}👤 {% endif %}{{ u.full_name }}
+                </strong>
+                <small style="display:block; color:var(--muted);">{{ u.email }} {{ '• ' ~ u.phone if u.phone else '' }}</small>
+              </div>
+              <span class="badge-status {% if u.is_admin %}st-onayli{% else %}st-planlamada{% endif %}">
+                {{ u.role_title }}
+              </span>
+            </div>
+            {% endfor %}
+          </div>
+        </div>
+
+        <div class="planner-form-card">
+          <div class="eyebrow"><span class="dot"></span> 💌 Oluşturulan Düğün Davetiyeleri ({{ all_weddings|length }})</div>
+          <div style="display:grid; gap:10px; max-height:320px; overflow-y:auto;">
+            {% for w in all_weddings %}
+            <div class="admin-user-row">
+              <div>
+                <strong style="font-size:0.92rem; color:var(--burgundy-dark);">{{ w.bride_name }} ♥ {{ w.groom_name }}</strong>
+                <small style="display:block; color:var(--muted);">{{ w.invite_code }} • {{ w.wedding_date_text }}</small>
+              </div>
+              <a href="/?davet={{ w.invite_code }}" target="_blank" class="btn btn-outline btn-sm">Aç</a>
+            </div>
+            {% endfor %}
+          </div>
+        </div>
+
+        <div class="planner-form-card">
+          <div class="eyebrow"><span class="dot"></span> 🎟️ Kesilen Tüm Biletler ({{ all_tickets|length }})</div>
+          <div style="display:grid; gap:10px; max-height:320px; overflow-y:auto;">
+            {% for tk in all_tickets %}
+            <div class="admin-user-row">
+              <div>
+                <strong style="font-size:0.92rem; color:var(--burgundy-dark);">{{ tk.ticket_code }} • {{ tk.holder_name }}</strong>
+                <small style="display:block; color:var(--muted);">{{ tk.event_title }} ({{ tk.seat_count }} Kişi)</small>
+              </div>
+              <span class="badge-status st-hazir">{{ tk.status }}</span>
+            </div>
+            {% endfor %}
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- MODAL 1: EVENT DETAILS & LIVE RSVP -->
+  <div class="modal-backdrop" id="rsvpModal">
+    <div class="modal-card">
+      <button class="modal-close" onclick="closeModal('rsvpModal')">✕</button>
+      <div class="eyebrow"><span class="dot"></span> Etkinlik Detayı &amp; Canlı LCV Kaydı</div>
+      <h3 id="rsvpModalTitle" style="font-size:1.45rem; color:var(--burgundy-dark); margin-bottom:6px;">Etkinlik Başlığı</h3>
+      <p id="rsvpModalMeta" style="font-size:0.9rem; color:var(--muted); margin-bottom:18px;"></p>
+
+      <div style="background:var(--off-white); border:1px solid var(--border); border-radius:16px; padding:16px; margin-bottom:20px;">
+        <div style="display:flex; justify-content:space-between; font-size:0.88rem; margin-bottom:6px;">
+          <span><strong>Organizatör:</strong> <span id="rsvpModalOrg"></span></span>
+          <span><strong>Tahmini Bütçe:</strong> <span id="rsvpModalBudget" style="color:var(--burgundy); font-weight:800;"></span></span>
+        </div>
+        <div style="font-size:0.85rem; color:var(--muted);">
+          <strong>Seçili Hizmetler:</strong> <span id="rsvpModalAddons"></span>
+        </div>
+        <div style="font-size:0.85rem; color:var(--muted); margin-top:4px;">
+          <strong>Notlar:</strong> <span id="rsvpModalNotes"></span>
+        </div>
+      </div>
+
+      <h4 style="font-size:1.02rem; color:var(--burgundy-dark); margin-bottom:10px;">Yeni LCV / Katılımcı Ekle</h4>
+      <form id="rsvpForm" onsubmit="submitRsvpGuest(event)" style="margin-bottom:22px;">
+        <input type="hidden" id="rsvpEventCode" />
+        <div class="form-grid-2">
+          <div class="field" style="margin-bottom:10px;">
+            <input type="text" id="guestName" placeholder="Katılımcı Ad Soyad *" required />
+          </div>
+          <div class="field" style="margin-bottom:10px;">
+            <input type="email" id="guestEmail" placeholder="E-posta Adresi" required />
+          </div>
+        </div>
+        <div class="form-grid-2">
+          <div class="field" style="margin-bottom:10px;">
+            <input type="number" id="guestCount" min="1" max="10" value="1" required />
+          </div>
+          <div class="field" style="margin-bottom:10px;">
+            <input type="text" id="guestNote" placeholder="Not (Menü tercihi, masa vb.)" />
+          </div>
+        </div>
+        <button type="submit" class="btn btn-burgundy btn-sm">Katılımcıyı Kaydet &amp; LCV Güncelle →</button>
+      </form>
+
+      <h4 style="font-size:0.96rem; color:var(--burgundy-dark); margin-bottom:8px;">Kayıtlı Davetliler</h4>
+      <div id="rsvpGuestList" style="display:grid; gap:8px; max-height:180px; overflow-y:auto;"></div>
+    </div>
+  </div>
+
+  <!-- MODAL 2: EDIT EVENT (CRUD UPDATE) -->
+  <div class="modal-backdrop" id="editModal">
+    <div class="modal-card">
+      <button class="modal-close" onclick="closeModal('editModal')">✕</button>
+      <div class="eyebrow"><span class="dot"></span> Organizasyon Güncelle (CRUD Update)</div>
+      <h3 style="font-size:1.38rem; color:var(--burgundy-dark); margin-bottom:16px;">Etkinlik Bilgilerini Düzenle</h3>
+
+      <form id="editEventForm" onsubmit="submitEditEvent(event)">
+        <input type="hidden" id="editEvId" />
+        <div class="field">
+          <label>Etkinlik Başlığı</label>
+          <input type="text" id="editEvTitle" required />
+        </div>
+        <div class="form-grid-2">
+          <div class="field">
+            <label>Mekan / Salon</label>
+            <input type="text" id="editEvVenue" required />
+          </div>
+          <div class="field">
+            <label>Etkinlik Tarihi</label>
+            <input type="date" id="editEvDate" required />
+          </div>
+        </div>
+        <div class="form-grid-2">
+          <div class="field">
+            <label>Toplam Kapasite</label>
+            <input type="number" id="editEvCap" min="10" max="5000" required />
+          </div>
+          <div class="field">
+            <label>Onaylı LCV Sayısı</label>
+            <input type="number" id="editEvRsvp" min="0" max="5000" required />
+          </div>
+        </div>
+        <div class="field">
+          <label>Organizasyon Durumu</label>
+          <select id="editEvStatus">
+            <option value="Planlamada">Planlamada</option>
+            <option value="Mekan Onaylı">Mekan Onaylı</option>
+            <option value="Kutlamaya Hazır">Kutlamaya Hazır</option>
+            <option value="Tamamlandı">Tamamlandı</option>
+          </select>
+        </div>
+        <div class="field">
+          <label>Organizasyon Notları</label>
+          <textarea id="editEvNotes" rows="2"></textarea>
+        </div>
+        <div style="display:flex; justify-content:flex-end; gap:10px;">
+          <button type="button" class="btn btn-outline" onclick="closeModal('editModal')">İptal</button>
+          <button type="submit" class="btn btn-burgundy">Değişiklikleri Kaydet ✓</button>
+        </div>
+      </form>
+    </div>
+  </div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+  window.INITIAL_EVENTS = {{ events|tojson }};
+</script>
+{% endblock %}

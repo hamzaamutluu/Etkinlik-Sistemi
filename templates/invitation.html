@@ -1,0 +1,150 @@
+{% extends "base.html" %}
+{% block title %}Dijital Düğün Davetiyesi &amp; LCV Sorgulama | AhmOrganizasyon{% endblock %}
+
+{% block content %}
+  <div class="page-banner">
+    <div class="container">
+      <div class="breadcrumb"><a href="/">Ana Sayfa</a> <span>›</span> <span>Dijital Düğün Davetiyesi &amp; LCV</span></div>
+      <h1 class="section-title">
+        Dijital Düğün Davetiyesi &amp; <span class="serif-italic" style="color:var(--champagne);">Canlı LCV Bildirimi.</span>
+      </h1>
+      <p style="color:rgba(250,246,240,0.82); max-width:680px; margin-top:10px;">
+        Gelin ve damat isimlerini yazarak imleçle üzerine gelindiğinde mühürlü zarftan çıkan görselli düğün davetiyenizi oluşturun veya etkinlik kodunuzla LCV katılım kaydınızı tamamlayın.
+      </p>
+    </div>
+  </div>
+
+  <!-- 1. INTERACTIVE HOVER-ENVELOPE DIGITAL WEDDING INVITATION STUDIO -->
+  {% include "_wedding_studio.html" %}
+
+  <!-- 2. EXISTING EVENT CODE INVITATION LOOKUP & RSVP -->
+  <section style="background:var(--warm-cream); border-top:1px solid var(--border); padding-top:64px;">
+    <div class="container">
+      <div class="section-head" style="margin-bottom:24px;">
+        <div>
+          <div class="eyebrow"><span class="dot"></span> Etkinlik Kodu &amp; LCV Katılım Bildirimi</div>
+          <h2 class="section-title" style="color:var(--burgundy-dark); font-size:clamp(1.7rem, 2.8vw, 2.3rem);">
+            Organizasyon Koduyla <span class="serif-italic" style="color:var(--burgundy);">LCV Kaydı Oluşturun.</span>
+          </h2>
+        </div>
+      </div>
+      <!-- Quick Event Code Selector Buttons -->
+      <div class="topic-buttons-group" style="margin-bottom:26px;">
+        <span class="topic-group-label">Örnek Aktif Davetiyeler (Tıklayarak Açın)</span>
+        <div class="topic-btn-row">
+          {% for ev in events %}
+          <button
+            type="button"
+            class="topic-switch-btn secondary {% if initial_event and initial_event.event_code == ev.event_code %}active{% endif %}"
+            data-inv-btn="{{ ev.event_code }}"
+            onclick="loadInvitationPageEvent('{{ ev.event_code }}', this)">
+            {{ ev.event_code }} • {{ ev.category_title.split(' ')[0] }}
+          </button>
+          {% endfor %}
+        </div>
+      </div>
+
+      <div class="hero-grid" style="align-items:start;">
+        <!-- Left: 3D Envelope & Code Search -->
+        <div class="floating-ui-card">
+          <div class="ui-window-bar">
+            <div class="win-dots">
+              <span style="background:#C96A7B;"></span>
+              <span style="background:#DFC3A0;"></span>
+              <span style="background:#8E6D74;"></span>
+            </div>
+            <span class="win-title">AhmOrganizasyon • Mühürlü Dijital Davetiye</span>
+            <span class="win-pill" id="invCodePill">{{ initial_event.event_code if initial_event else 'AHM-204' }}</span>
+          </div>
+
+          <div class="ui-card-body">
+            <div class="envelope-box" style="padding:32px 20px;">
+              <span class="envelope-hint">İmleci zarfın üzerine getirin veya tıklayarak açıp kapatın</span>
+              <div class="css-envelope" id="heroEnvelope" onclick="this.classList.toggle('open')">
+                <div class="env-flap"></div>
+                <div class="env-letter">
+                  <span class="env-letter-cat" id="envCat">✦ {{ initial_event.category_title if initial_event else '' }} ✦</span>
+                  <h4 id="envTitle">{{ initial_event.title if initial_event else '' }}</h4>
+                  <p id="envMeta">{{ initial_event.event_date if initial_event else '' }} • {{ initial_event.venue_name if initial_event else '' }}</p>
+                </div>
+                <div class="env-pocket"></div>
+                <div class="env-seal">✦</div>
+              </div>
+            </div>
+
+            <label class="lookup-label" for="lookupInput">Başka Bir Etkinlik Kodu Sorgula</label>
+            <div class="lookup-row">
+              <input type="text" id="lookupInput" value="{{ initial_event.event_code if initial_event else 'AHM-204' }}" placeholder="Örn: AHM-204" />
+              <button type="button" class="btn btn-dark" onclick="loadInvitationPageEvent(document.getElementById('lookupInput').value)">Davetiyeyi Aç ›</button>
+            </div>
+
+            <div class="lookup-result-bar">
+              <span id="lookupStatusText">✓ {{ initial_event.status if initial_event else '' }} • {{ initial_event.venue_name if initial_event else '' }}</span>
+              <span id="lookupRsvpCount" style="color:var(--burgundy-dark);">LCV: {{ initial_event.rsvp_confirmed if initial_event else 0 }} / {{ initial_event.guest_capacity if initial_event else 0 }}</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Right: Live RSVP Submission Form & Guest List -->
+        <div class="planner-form-card">
+          <div class="eyebrow"><span class="dot"></span> Canlı LCV Katılım Formu</div>
+          <h3 id="invRightTitle" style="font-size:1.45rem; color:var(--burgundy-dark); margin-bottom:6px;">
+            {{ initial_event.title if initial_event else 'Etkinlik Detayı' }}
+          </h3>
+          <p id="invRightMeta" style="font-size:0.9rem; color:var(--muted); margin-bottom:18px;">
+            📅 {{ initial_event.event_date if initial_event else '' }} | 📍 {{ initial_event.venue_name if initial_event else '' }} | Düzenleyen: {{ initial_event.organizer_name if initial_event else '' }}
+          </p>
+
+          <form id="pageRsvpForm" onsubmit="submitInvitationPageRsvp(event)" style="margin-bottom:26px;">
+            <input type="hidden" id="pageRsvpCode" value="{{ initial_event.event_code if initial_event else 'AHM-204' }}" />
+            <div class="form-grid-2">
+              <div class="field" style="margin-bottom:12px;">
+                <label>Davetli Ad Soyad *</label>
+                <input type="text" id="pageGuestName" value="{{ current_user.full_name if current_user else '' }}" placeholder="Adınız Soyadınız" required />
+              </div>
+              <div class="field" style="margin-bottom:12px;">
+                <label>E-posta Adresi *</label>
+                <input type="email" id="pageGuestEmail" value="{{ current_user.email if current_user else '' }}" placeholder="ad@ornek.com" required />
+              </div>
+            </div>
+            <div class="form-grid-2">
+              <div class="field" style="margin-bottom:12px;">
+                <label>Katılımcı Kişi Sayısı</label>
+                <input type="number" id="pageGuestCount" min="1" max="10" value="2" required />
+              </div>
+              <div class="field" style="margin-bottom:12px;">
+                <label>Menü / Masa Notu</label>
+                <input type="text" id="pageGuestNote" placeholder="Örn: Çocuk koltuğu, vejetaryen menü..." />
+              </div>
+            </div>
+            <div style="display:flex; gap:10px; flex-wrap:wrap;">
+              <button type="submit" class="btn btn-burgundy" style="flex:1;">LCV Katılımımı Kaydet →</button>
+              {% if current_user %}
+              <a href="/hesabim?sekme=biletler" class="btn btn-outline">🎟️ Dijital Bilet Al / Biletlerim</a>
+              {% else %}
+              <a href="/giris" class="btn btn-outline">🎟️ Giriş Yap &amp; Bilet Al</a>
+              {% endif %}
+            </div>
+          </form>
+
+          <h4 style="font-size:0.98rem; color:var(--burgundy-dark); margin-bottom:10px;">Son Onaylanan Davetliler</h4>
+          <div id="pageGuestList" style="display:grid; gap:8px; max-height:220px; overflow-y:auto;">
+            {% if initial_event and initial_event.guests %}
+              {% for g in initial_event.guests %}
+              <div style="display:flex; justify-content:space-between; align-items:center; padding:10px 14px; background:var(--off-white); border-radius:11px; border:1px solid var(--border); font-size:0.84rem;">
+                <div>
+                  <strong>{{ g.full_name }}</strong> ({{ g.attendee_count }} Kişi)
+                  <small style="display:block; color:var(--muted);">{{ g.email }} {{ '• ' + g.note if g.note else '' }}</small>
+                </div>
+                <span class="badge-status st-hazir">✓ {{ g.attendance_status }}</span>
+              </div>
+              {% endfor %}
+            {% else %}
+              <div style="font-size:0.85rem; color:var(--muted); padding:12px; background:var(--off-white); border-radius:10px;">İlk LCV bildirimini yukarıdaki formdan ekleyebilirsiniz.</div>
+            {% endif %}
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+{% endblock %}

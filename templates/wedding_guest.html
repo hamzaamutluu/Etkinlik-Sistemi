@@ -1,0 +1,629 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>{{ invitation.bride_name }} &amp; {{ invitation.groom_name }} Düğün Davetiyesi</title>
+
+  <meta property="og:type" content="website" />
+  <meta property="og:title" content="{{ invitation.bride_name }} &amp; {{ invitation.groom_name }} Düğün Davetiyesi" />
+  <meta property="og:description" content="{{ invitation.wedding_date_text }} - {{ invitation.venue_name }}" />
+  <meta property="og:image" content="{{ request.url_root.rstrip('/') }}/api/envelope-preview/{{ invitation.invite_code }}.png" />
+
+  <link rel="icon" type="image/svg+xml" href="/static/images/ahm-logo.svg" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,600;0,700;1,500;1,600&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html, body {
+      min-height: 100vh;
+      font-family: 'Plus Jakarta Sans', 'Segoe UI', system-ui, sans-serif;
+      background:
+        radial-gradient(circle at 50% 35%, rgba(92, 14, 32, 0.28), transparent 56%),
+        linear-gradient(180deg, #150409 0%, #0D0205 55%, #16040A 100%);
+      color: #FAF6F0;
+      overflow-x: hidden;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    /* EKRANDA SADECE DAVETİYE GÖZÜKÜR — BAŞKA HİÇBİR BUTON, FORM VEYA YAZI YOKTUR */
+    .pure-invitation-screen {
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 20px 16px;
+    }
+
+    .guest-letter-stage {
+      position: relative;
+      width: 100%;
+      max-width: 460px;
+      height: 500px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      perspective: 1500px;
+      cursor: pointer;
+      user-select: none;
+    }
+
+    /* Çıkış Animasyonunda Arkada Parlayıp Davetiye Tamamen Çıktığında Biten Güçlü Beyaz Işık & Parıltılar */
+    .g-white-radiance {
+      position: absolute;
+      left: 50%;
+      top: 48%;
+      width: 540px;
+      height: 540px;
+      transform: translate(-50%, -50%) scale(0.58);
+      opacity: 0;
+      pointer-events: none;
+      z-index: 3;
+    }
+    .g-white-core {
+      position: absolute;
+      inset: 55px;
+      border-radius: 50%;
+      background: radial-gradient(
+        circle,
+        rgba(255, 255, 255, 1) 0%,
+        rgba(255, 255, 255, 0.96) 28%,
+        rgba(238, 246, 255, 0.72) 50%,
+        rgba(255, 255, 255, 0) 76%
+      );
+      box-shadow:
+        0 0 95px 38px rgba(255, 255, 255, 0.96),
+        0 0 185px 72px rgba(255, 255, 255, 0.62);
+      filter: blur(10px);
+    }
+    .g-white-rays {
+      position: absolute;
+      inset: 0;
+      border-radius: 50%;
+      background: repeating-conic-gradient(
+        from 0deg,
+        rgba(255, 255, 255, 0.96) 0deg 8deg,
+        rgba(255, 255, 255, 0.06) 8deg 22deg
+      );
+      -webkit-mask-image: radial-gradient(circle, rgba(0,0,0,1) 0%, rgba(0,0,0,0.88) 44%, rgba(0,0,0,0) 74%);
+      mask-image: radial-gradient(circle, rgba(0,0,0,1) 0%, rgba(0,0,0,0.88) 44%, rgba(0,0,0,0) 74%);
+      filter: blur(1.5px);
+    }
+    .g-sparkle {
+      position: absolute;
+      color: #FFFFFF;
+      font-style: normal;
+      line-height: 1;
+      text-shadow:
+        0 0 10px #FFFFFF,
+        0 0 22px #FFFFFF,
+        0 0 40px rgba(255, 255, 255, 1);
+    }
+    .g-sparkle.s1 { top: 12%; left: 15%; font-size: 2.2rem; }
+    .g-sparkle.s2 { top: 9%; right: 16%; font-size: 2.5rem; }
+    .g-sparkle.s3 { top: 36%; left: 4%; font-size: 1.9rem; }
+    .g-sparkle.s4 { top: 35%; right: 4%; font-size: 2.1rem; }
+    .g-sparkle.s5 { bottom: 24%; left: 11%; font-size: 1.85rem; }
+    .g-sparkle.s6 { bottom: 22%; right: 11%; font-size: 2rem; }
+    .g-sparkle.s7 { top: 4%; left: 48%; font-size: 2.1rem; }
+    .g-sparkle.s8 { top: 22%; left: 8%; font-size: 1.5rem; }
+
+    .g-env-back {
+      position: absolute;
+      bottom: 84px;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 410px;
+      max-width: 94vw;
+      height: 256px;
+      border-radius: 18px;
+      background: linear-gradient(180deg, #3A0713 0%, #1E0209 100%);
+      border: 2px solid rgba(223, 195, 160, 0.6);
+      box-shadow: 0 30px 70px rgba(0, 0, 0, 0.65);
+      z-index: 2;
+    }
+
+    /* Davetiye Kartı: Başlangıçta zarfın içinde gizli, sayfa açıldığı anda süzülerek çıkar */
+    .g-invitation-card {
+      position: absolute;
+      left: 50%;
+      bottom: 24px;
+      width: 396px;
+      max-width: 92vw;
+      min-height: 456px;
+      border-radius: 26px;
+      padding: 22px 26px 28px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: space-between;
+      text-align: center;
+      box-shadow: 0 32px 84px rgba(0, 0, 0, 0.72);
+      transform-origin: center center;
+      transform: translateX(-50%) translateY(30px) scale(0.50);
+      z-index: 4;
+      opacity: 1;
+    }
+
+    .g-invitation-card.theme-ivory {
+      background: linear-gradient(180deg, #FFFDF9 0%, #F6EDE1 100%);
+      color: #2B0812;
+      border: 2.5px solid #DFC3A0;
+    }
+    .g-invitation-card.theme-burgundy {
+      background: linear-gradient(160deg, #681B30 0%, #29050F 100%);
+      color: #FAF6F0;
+      border: 2.5px solid #DFC3A0;
+    }
+    .g-invitation-card.theme-champagne {
+      background: linear-gradient(160deg, #F8EFE1 0%, #E7D0B0 100%);
+      color: #2B0812;
+      border: 2.5px solid #641d31;
+    }
+
+    .g-inner-gold-frame {
+      position: absolute;
+      inset: 10px;
+      border-radius: 18px;
+      border: 1px solid rgba(201, 170, 122, 0.6);
+      pointer-events: none;
+    }
+
+    .g-visual-banner {
+      position: relative;
+      width: 100%;
+      height: 112px;
+      border-radius: 16px;
+      overflow: hidden;
+      border: 1px solid rgba(201, 170, 122, 0.65);
+      margin-bottom: 20px;
+      flex-shrink: 0;
+    }
+    .g-visual-banner img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      filter: brightness(0.92);
+    }
+    .g-visual-banner.is-minimal {
+      height: 46px;
+      border: none;
+      margin-bottom: 4px;
+    }
+    .g-visual-banner.is-minimal img { display: none; }
+
+    .g-crest-circle {
+      position: absolute;
+      top: 104px;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 50px;
+      height: 50px;
+      border-radius: 50%;
+      border: 2px solid #DFC3A0;
+      background: #FAF5EE;
+      overflow: hidden;
+      box-shadow: 0 6px 16px rgba(0, 0, 0, 0.22);
+      z-index: 5;
+      display: grid;
+      place-items: center;
+    }
+    .g-invitation-card.minimal-mode .g-crest-circle {
+      top: 18px;
+      width: 54px;
+      height: 54px;
+    }
+
+    .g-eyebrow {
+      font-size: 0.7rem;
+      font-weight: 800;
+      letter-spacing: 0.2em;
+      text-transform: uppercase;
+      opacity: 0.8;
+      margin-top: 6px;
+    }
+
+    .g-couple-names {
+      font-family: 'Playfair Display', Georgia, serif;
+      font-size: clamp(1.85rem, 5.2vw, 2.45rem);
+      font-weight: 700;
+      line-height: 1.18;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-wrap: wrap;
+      gap: 12px;
+      margin: 12px 0;
+    }
+    .g-heart {
+      width: 44px;
+      height: 44px;
+      border-radius: 50%;
+      background: rgba(122, 21, 43, 0.11);
+      border: 1.5px solid #C9AA7A;
+      color: #9E1B3B;
+      display: inline-grid;
+      place-items: center;
+      font-size: 1.35rem;
+      animation: beat 2.2s infinite ease-in-out;
+    }
+    .theme-burgundy .g-heart {
+      background: rgba(250, 246, 240, 0.15);
+      color: #F5B8C6;
+    }
+    @keyframes beat {
+      0%, 100% { transform: scale(1); }
+      50% { transform: scale(1.11); }
+    }
+
+    .g-invitation-text {
+      font-size: 0.96rem;
+      line-height: 1.6;
+      max-width: 342px;
+      opacity: 0.94;
+      margin: 4px 0 16px;
+      font-weight: 500;
+      word-wrap: break-word;
+    }
+
+    .g-date-pill {
+      padding: 10px 24px;
+      border-radius: 999px;
+      background: rgba(122, 21, 43, 0.09);
+      border: 1.5px solid rgba(201, 170, 122, 0.72);
+      font-size: 0.9rem;
+      font-weight: 800;
+      margin-bottom: 8px;
+    }
+    .theme-burgundy .g-date-pill {
+      background: rgba(250, 246, 240, 0.14);
+    }
+
+    .g-venue {
+      font-size: 0.86rem;
+      font-weight: 700;
+      opacity: 0.92;
+    }
+
+    /* Zarf Ön Cep */
+    .g-env-pocket {
+      position: absolute;
+      bottom: 84px;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 410px;
+      max-width: 94vw;
+      height: 256px;
+      border-radius: 18px;
+      background: linear-gradient(165deg, #6E1226 0%, #480A18 58%, #2C040D 100%);
+      clip-path: polygon(0 0, 50% 45%, 100% 0, 100% 100%, 0 100%);
+      border-bottom: 2.5px solid rgba(223, 195, 160, 0.65);
+      z-index: 6;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: flex-end;
+      padding-bottom: 20px;
+      pointer-events: none;
+    }
+    .g-env-pocket strong {
+      font-family: 'Playfair Display', Georgia, serif;
+      font-size: 1.15rem;
+      color: #FAF6F0;
+    }
+
+    /* Zarf Üst Üçgen Kapak */
+    .g-env-flap {
+      position: absolute;
+      bottom: 198px;
+      left: 50%;
+      transform: translateX(-50%) rotateX(0deg);
+      transform-origin: top center;
+      width: 410px;
+      max-width: 94vw;
+      height: 142px;
+      border-radius: 18px 18px 0 0;
+      background: linear-gradient(180deg, #861830 0%, #590D1F 100%);
+      clip-path: polygon(0 0, 100% 0, 50% 100%);
+      z-index: 8;
+      pointer-events: none;
+    }
+
+    /* KIRMIZI SATEN KURDELE & FİYONK */
+    .g-red-ribbon {
+      position: absolute;
+      bottom: 84px;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 410px;
+      max-width: 94vw;
+      height: 256px;
+      z-index: 10;
+      pointer-events: none;
+    }
+    .g-rib-band-l,
+    .g-rib-band-r {
+      position: absolute;
+      top: 116px;
+      height: 26px;
+      width: 51%;
+      background: linear-gradient(180deg, #F42E50 0%, #C81634 52%, #920B21 100%);
+      box-shadow:
+        0 5px 14px rgba(0, 0, 0, 0.42),
+        inset 0 1px 0 rgba(255, 215, 222, 0.48),
+        inset 0 -1px 0 rgba(70, 3, 14, 0.55);
+    }
+    .g-rib-band-l { left: 0; border-radius: 5px 0 0 5px; transform-origin: left center; }
+    .g-rib-band-r { right: 0; border-radius: 0 5px 5px 0; transform-origin: right center; }
+
+    .g-rib-bow {
+      position: absolute;
+      top: 129px;
+      left: 50%;
+      transform: translate(-50%, -50%);
+      width: 130px;
+      height: 98px;
+    }
+    .g-rib-loop-l,
+    .g-rib-loop-r {
+      position: absolute;
+      top: 16px;
+      width: 56px;
+      height: 40px;
+      background: radial-gradient(circle at 35% 30%, #FF526F 0%, #D11838 62%, #8A0A20 100%);
+      border: 1px solid rgba(255, 195, 205, 0.42);
+      box-shadow: 0 8px 16px rgba(0, 0, 0, 0.42);
+    }
+    .g-rib-loop-l {
+      left: 8px;
+      border-radius: 50% 18% 18% 50% / 58% 36% 36% 58%;
+      transform: rotate(-14deg);
+      transform-origin: right center;
+    }
+    .g-rib-loop-r {
+      right: 8px;
+      border-radius: 18% 50% 50% 18% / 36% 58% 58% 36%;
+      transform: rotate(14deg);
+      transform-origin: left center;
+    }
+    .g-rib-tail-l,
+    .g-rib-tail-r {
+      position: absolute;
+      top: 44px;
+      width: 22px;
+      height: 52px;
+      background: linear-gradient(180deg, #B5122D 0%, #E02444 65%, #9B0D24 100%);
+      clip-path: polygon(0 0, 100% 0, 100% 100%, 50% 82%, 0 100%);
+      filter: drop-shadow(0 6px 9px rgba(0, 0, 0, 0.4));
+    }
+    .g-rib-tail-l { left: 37px; transform: rotate(22deg); transform-origin: top center; }
+    .g-rib-tail-r { right: 37px; transform: rotate(-22deg); transform-origin: top center; }
+    .g-rib-knot {
+      position: absolute;
+      top: 27px;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 26px;
+      height: 26px;
+      border-radius: 8px;
+      background: linear-gradient(145deg, #FF5E78 0%, #B8122E 60%, #7B081B 100%);
+      border: 1px solid rgba(255, 215, 222, 0.5);
+      box-shadow: 0 5px 12px rgba(0, 0, 0, 0.45);
+    }
+
+    /* SAYFAYA GİRİLDİĞİ ANDA OTOMATİK BAŞLAYAN KURDELE ÇÖZÜLÜŞÜ + BEYAZ PARILTI + DÜZ ÇIKIŞ */
+    .guest-letter-stage.is-open .g-white-radiance {
+      animation: gWhiteRadianceBurst 2.0s ease-in-out forwards;
+    }
+    .guest-letter-stage.is-open .g-white-rays {
+      animation: gWhiteRaysRotate 2.0s linear forwards;
+    }
+    .guest-letter-stage.is-open .g-sparkle {
+      animation: gSparkleTwinkle 0.65s ease-in-out 3;
+    }
+    .guest-letter-stage.is-open .g-rib-loop-l {
+      animation: gLoopL 0.58s cubic-bezier(0.4, 0, 0.2, 1) forwards;
+    }
+    .guest-letter-stage.is-open .g-rib-loop-r {
+      animation: gLoopR 0.58s cubic-bezier(0.4, 0, 0.2, 1) forwards;
+    }
+    .guest-letter-stage.is-open .g-rib-tail-l {
+      animation: gTailL 0.58s ease-out forwards;
+    }
+    .guest-letter-stage.is-open .g-rib-tail-r {
+      animation: gTailR 0.58s ease-out forwards;
+    }
+    .guest-letter-stage.is-open .g-rib-knot {
+      animation: gKnot 0.48s ease-out forwards;
+    }
+    .guest-letter-stage.is-open .g-rib-band-l {
+      animation: gBandL 0.62s cubic-bezier(0.4, 0, 0.2, 1) forwards;
+    }
+    .guest-letter-stage.is-open .g-rib-band-r {
+      animation: gBandR 0.62s cubic-bezier(0.4, 0, 0.2, 1) forwards;
+    }
+    .guest-letter-stage.is-open .g-env-flap {
+      animation: gFlapOpenVanish 2.0s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    }
+    .guest-letter-stage.is-open .g-env-back,
+    .guest-letter-stage.is-open .g-env-pocket {
+      animation: gEnvelopeVanish 2.0s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    }
+    .guest-letter-stage.is-open .g-invitation-card {
+      animation: gCardStraightOut 2.0s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    }
+
+    @keyframes gWhiteRadianceBurst {
+      0%, 8% { opacity: 0; transform: translate(-50%, -50%) scale(0.55); }
+      28% { opacity: 1; transform: translate(-50%, -50%) scale(1.06); }
+      68% { opacity: 1; transform: translate(-50%, -50%) scale(1.24); }
+      88% { opacity: 0.45; transform: translate(-50%, -50%) scale(1.08); }
+      100% { opacity: 0; transform: translate(-50%, -50%) scale(0.84); visibility: hidden; }
+    }
+    @keyframes gWhiteRaysRotate {
+      from { transform: rotate(0deg) scale(0.92); }
+      to { transform: rotate(45deg) scale(1.14); }
+    }
+    @keyframes gSparkleTwinkle {
+      0%, 100% { transform: scale(0.75); opacity: 0.7; }
+      50% { transform: scale(1.36); opacity: 1; }
+    }
+    @keyframes gLoopL {
+      0% { transform: rotate(-14deg) scale(1, 1); opacity: 1; }
+      48% { transform: translateX(-24px) rotate(-4deg) scale(1.48, 0.28); opacity: 0.9; }
+      100% { transform: translateX(-105px) scale(0.2, 0.15); opacity: 0; }
+    }
+    @keyframes gLoopR {
+      0% { transform: rotate(14deg) scale(1, 1); opacity: 1; }
+      48% { transform: translateX(24px) rotate(4deg) scale(1.48, 0.28); opacity: 0.9; }
+      100% { transform: translateX(105px) scale(0.2, 0.15); opacity: 0; }
+    }
+    @keyframes gTailL {
+      0% { transform: rotate(22deg); opacity: 1; }
+      100% { transform: rotate(54deg) translate(-70px, 20px) scaleY(1.25); opacity: 0; }
+    }
+    @keyframes gTailR {
+      0% { transform: rotate(-22deg); opacity: 1; }
+      100% { transform: rotate(-54deg) translate(70px, 20px) scaleY(1.25); opacity: 0; }
+    }
+    @keyframes gKnot {
+      0% { transform: translateX(-50%) scale(1); opacity: 1; }
+      100% { transform: translateX(-50%) scale(0.1); opacity: 0; }
+    }
+    @keyframes gBandL {
+      0%, 18% { transform: scaleX(1); opacity: 1; }
+      100% { transform: translateX(-45px) scaleX(0); opacity: 0; }
+    }
+    @keyframes gBandR {
+      0%, 18% { transform: scaleX(1); opacity: 1; }
+      100% { transform: translateX(45px) scaleX(0); opacity: 0; }
+    }
+    @keyframes gFlapOpenVanish {
+      0%, 20% { transform: translateX(-50%) rotateX(0deg); z-index: 8; opacity: 1; }
+      38% { transform: translateX(-50%) rotateX(180deg); z-index: 1; opacity: 1; }
+      70% { transform: translateX(-50%) rotateX(180deg); z-index: 1; opacity: 1; }
+      100% { transform: translateX(-50%) translateY(30px) rotateX(180deg) scale(0.84); z-index: 1; opacity: 0; visibility: hidden; }
+    }
+    @keyframes gEnvelopeVanish {
+      0%, 70% { opacity: 1; transform: translateX(-50%) translateY(0) scale(1); }
+      100% { opacity: 0; transform: translateX(-50%) translateY(30px) scale(0.84); visibility: hidden; }
+    }
+    @keyframes gCardStraightOut {
+      0%, 24% {
+        z-index: 4;
+        transform: translateX(-50%) translateY(30px) scale(0.50);
+      }
+      46% {
+        z-index: 4;
+        transform: translateX(-50%) translateY(-92px) scale(0.68);
+      }
+      68% {
+        z-index: 4;
+        transform: translateX(-50%) translateY(-160px) scale(0.84);
+      }
+      71% {
+        z-index: 30;
+        transform: translateX(-50%) translateY(-156px) scale(0.86);
+      }
+      100% {
+        z-index: 30;
+        transform: translateX(-50%) translateY(0px) scale(1);
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <main class="pure-invitation-screen">
+    <div class="guest-letter-stage" id="guestLetterStage" onclick="replayPureInvitation()" title="Açılışı tekrar izlemek için davetiyeye dokunabilirsiniz">
+      <div class="g-white-radiance" aria-hidden="true">
+        <div class="g-white-core"></div>
+        <div class="g-white-rays"></div>
+        <span class="g-sparkle s1">✦</span>
+        <span class="g-sparkle s2">✦</span>
+        <span class="g-sparkle s3">✧</span>
+        <span class="g-sparkle s4">✦</span>
+        <span class="g-sparkle s5">✦</span>
+        <span class="g-sparkle s6">✧</span>
+        <span class="g-sparkle s7">✦</span>
+        <span class="g-sparkle s8">✧</span>
+      </div>
+
+      <div class="g-env-back"></div>
+
+      <article class="g-invitation-card theme-{{ invitation.theme_key }} {% if invitation.visual_key == 'minimal' %}minimal-mode{% endif %}">
+        <div class="g-inner-gold-frame"></div>
+
+        <div style="width:100%;">
+          <div class="g-visual-banner {% if invitation.visual_key == 'minimal' %}is-minimal{% endif %}">
+            <img
+              src="{% if invitation.visual_key == 'rings' %}/static/images/invitation.jpg{% elif invitation.visual_key == 'ballroom' %}/static/images/gala_dinner.jpg{% else %}/static/images/social_wedding.jpg{% endif %}"
+              alt="Düğün Görseli" />
+          </div>
+          <div class="g-crest-circle" aria-hidden="true">
+            <svg viewBox="0 0 64 64" width="44" height="44">
+              <circle cx="32" cy="32" r="30" fill="#FAF5EE" stroke="#C9AA7A" stroke-width="2"/>
+              <circle cx="26" cy="33" r="10" fill="none" stroke="#8E1C36" stroke-width="2.6"/>
+              <circle cx="38" cy="33" r="10" fill="none" stroke="#C9AA7A" stroke-width="2.6"/>
+              <path d="M32 17 L34.5 21 L32 23 L29.5 21 Z" fill="#8E1C36"/>
+            </svg>
+          </div>
+          <div class="g-eyebrow">DÜĞÜN MERASİMİNE DAVET</div>
+        </div>
+
+        <div style="padding: 4px 6px;">
+          <div class="g-couple-names">
+            <span>{{ invitation.bride_name }}</span>
+            <span class="g-heart">♥</span>
+            <span>{{ invitation.groom_name }}</span>
+          </div>
+          <p class="g-invitation-text">{{ invitation.message_text }}</p>
+        </div>
+
+        <div>
+          <div class="g-date-pill">{{ invitation.wedding_date_text }}</div>
+          <div class="g-venue">{{ invitation.venue_name }}</div>
+        </div>
+      </article>
+
+      <div class="g-env-pocket">
+        <strong>{{ invitation.bride_name }} ♥ {{ invitation.groom_name }}</strong>
+      </div>
+
+      <div class="g-env-flap"></div>
+
+      <div class="g-red-ribbon" aria-hidden="true">
+        <div class="g-rib-band-l"></div>
+        <div class="g-rib-band-r"></div>
+        <div class="g-rib-bow">
+          <span class="g-rib-loop-l"></span>
+          <span class="g-rib-loop-r"></span>
+          <span class="g-rib-tail-l"></span>
+          <span class="g-rib-tail-r"></span>
+          <span class="g-rib-knot"></span>
+        </div>
+      </div>
+    </div>
+  </main>
+
+  <script>
+    // Sayfaya girildiği anda kurdele kendiliğinden çözülür ve beyaz parıltılarla davetiye açılır!
+    window.addEventListener('DOMContentLoaded', () => {
+      setTimeout(() => {
+        document.getElementById('guestLetterStage').classList.add('is-open');
+      }, 320);
+    });
+
+    function replayPureInvitation() {
+      const stage = document.getElementById('guestLetterStage');
+      stage.classList.remove('is-open');
+      void stage.offsetWidth;
+      setTimeout(() => {
+        stage.classList.add('is-open');
+      }, 220);
+    }
+  </script>
+</body>
+</html>

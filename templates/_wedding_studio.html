@@ -1,0 +1,281 @@
+{% set w_code = initial_wedding.invite_code if initial_wedding else 'DUGUN-204' %}
+{% set w_bride = initial_wedding.bride_name if initial_wedding else 'Selin' %}
+{% set w_groom = initial_wedding.groom_name if initial_wedding else 'Mert' %}
+{% set w_date = initial_wedding.wedding_date_text if initial_wedding else '24 Ağustos 2027 • Saat 19:30' %}
+{% set w_venue = initial_wedding.venue_name if initial_wedding else 'Tarihi Kemerli Bordo Düğün Salonu' %}
+{% set w_msg = initial_wedding.message_text if initial_wedding else 'Hayatımızın en mutlu gününü sevdiklerimizle paylaşmaktan onur duyarız.' %}
+{% set w_theme = initial_wedding.theme_key if initial_wedding else 'ivory' %}
+{% set w_visual = initial_wedding.visual_key if initial_wedding else 'wedding' %}
+
+<section class="wedding-studio-section" id="dijital-dugun-davetiyesi">
+  <div class="container">
+    <div class="section-head" style="margin-bottom:34px;">
+      <div>
+        <div class="eyebrow"><span class="dot"></span> ♥ Dijital Düğün Davetiyesi Bölümü</div>
+        <h2 class="section-title" style="color:var(--burgundy-dark); font-size:clamp(1.95rem, 3.2vw, 2.8rem);">
+          İsimlerinizi yazın, <span class="serif-italic" style="color:var(--burgundy);">kurdelesi çözülen davetiyenizi paylaşın.</span>
+        </h2>
+        <p class="section-subtitle">
+          Zarf başlangıçta kırmızı kurdeleyle tamamen kapalıdır; üzerine dokunulduğunda kurdele çözülür, parlak beyaz ışık parıltıları eşliğinde davetiyeniz zarfın içinden süzülerek çıkar ve WhatsApp'tan gönderdiğiniz kişilerde de birebir aynı efektle açılır.
+        </p>
+      </div>
+    </div>
+
+    {% if wedding_invitations is defined and wedding_invitations %}
+    <div style="margin-bottom:24px;">
+      <span style="display:block; font-size:0.78rem; font-weight:800; text-transform:uppercase; letter-spacing:0.08em; color:var(--muted); margin-bottom:8px;">
+        Kayıtlı Dijital Düğün Davetiyeleri (Tıklayarak Yükleyin veya Paylaşın)
+      </span>
+      <div style="display:flex; flex-wrap:wrap; gap:8px;" id="savedWeddingPills">
+        {% for wi in wedding_invitations %}
+        <button
+          type="button"
+          class="code-chip"
+          onclick="loadSavedWeddingInvitation('{{ wi.invite_code }}')">
+          ♥ {{ wi.invite_code }} • {{ wi.bride_name }} &amp; {{ wi.groom_name }}
+        </button>
+        {% endfor %}
+      </div>
+    </div>
+    {% endif %}
+
+    <div class="inv-studio-grid">
+      <!-- LEFT: LIVE NAME & VISUAL CUSTOMIZER FORM -->
+      <div class="planner-form-card">
+        <div class="eyebrow" style="margin-bottom:14px;"><span class="dot"></span> Davetiye Bilgileri &amp; Görsel Tasarım</div>
+
+        <form id="weddingStudioForm" onsubmit="saveDigitalWeddingInvitation(event)">
+          <input type="hidden" id="currentWeddingCode" value="{{ w_code }}" />
+          <div class="form-grid-2">
+            <div class="field">
+              <label for="wedBrideInput">Gelin Adı *</label>
+              <input
+                type="text"
+                id="wedBrideInput"
+                value="{{ w_bride }}"
+                placeholder="Örn: Selin"
+                maxlength="28"
+                onfocus="triggerStudioEnvelopeOpen()"
+                oninput="updateLiveWeddingCard()"
+                required />
+            </div>
+            <div class="field">
+              <label for="wedGroomInput">Damat Adı *</label>
+              <input
+                type="text"
+                id="wedGroomInput"
+                value="{{ w_groom }}"
+                placeholder="Örn: Mert"
+                maxlength="28"
+                onfocus="triggerStudioEnvelopeOpen()"
+                oninput="updateLiveWeddingCard()"
+                required />
+            </div>
+          </div>
+
+          <div class="form-grid-2">
+            <div class="field">
+              <label for="wedDateInput">Düğün Tarihi &amp; Saati</label>
+              <input
+                type="text"
+                id="wedDateInput"
+                value="{{ w_date }}"
+                placeholder="Örn: 24 Ağustos 2027 • Saat 19:30"
+                maxlength="48"
+                onfocus="triggerStudioEnvelopeOpen()"
+                oninput="updateLiveWeddingCard()" />
+            </div>
+            <div class="field">
+              <label for="wedVenueInput">Düğün Salonu / Mekan</label>
+              <input
+                type="text"
+                id="wedVenueInput"
+                value="{{ w_venue }}"
+                placeholder="Örn: Tarihi Kemerli Bordo Düğün Salonu"
+                maxlength="55"
+                onfocus="triggerStudioEnvelopeOpen()"
+                oninput="updateLiveWeddingCard()" />
+            </div>
+          </div>
+
+          <div class="field">
+            <label for="wedMessageInput">Davetiye Sözü / Mesajı</label>
+            <textarea
+              id="wedMessageInput"
+              rows="2"
+              maxlength="140"
+              onfocus="triggerStudioEnvelopeOpen()"
+              oninput="updateLiveWeddingCard()">{{ w_msg }}</textarea>
+          </div>
+
+          <div class="field">
+            <label>Davetiye Üst Görseli Seçin</label>
+            <div class="concept-choice-row" id="wedVisualPills">
+              <button
+                type="button"
+                class="concept-pill-btn {% if w_visual == 'wedding' %}active{% endif %}"
+                data-visual="wedding"
+                onclick="setWeddingVisual('wedding', this)">
+                🏛️ Düğün Salonu Görseli
+              </button>
+              <button
+                type="button"
+                class="concept-pill-btn {% if w_visual == 'rings' %}active{% endif %}"
+                data-visual="rings"
+                onclick="setWeddingVisual('rings', this)">
+                💍 Çiçek &amp; Yüzük Görseli
+              </button>
+              <button
+                type="button"
+                class="concept-pill-btn {% if w_visual == 'ballroom' %}active{% endif %}"
+                data-visual="ballroom"
+                onclick="setWeddingVisual('ballroom', this)">
+                🕯️ Kristal Ziyafet Görseli
+              </button>
+              <button
+                type="button"
+                class="concept-pill-btn {% if w_visual == 'minimal' %}active{% endif %}"
+                data-visual="minimal"
+                onclick="setWeddingVisual('minimal', this)">
+                ✦ Sade Klasik Amblem
+              </button>
+            </div>
+          </div>
+
+          <div class="field">
+            <label>Kart Renk Konsepti</label>
+            <div class="concept-choice-row" id="wedThemePills">
+              <button
+                type="button"
+                class="concept-pill-btn {% if w_theme == 'ivory' %}active{% endif %}"
+                data-theme="ivory"
+                onclick="setWeddingTheme('ivory', this)">
+                Kırık Beyaz &amp; Altın
+              </button>
+              <button
+                type="button"
+                class="concept-pill-btn {% if w_theme == 'burgundy' %}active{% endif %}"
+                data-theme="burgundy"
+                onclick="setWeddingTheme('burgundy', this)">
+                İmza Koyu Bordo
+              </button>
+              <button
+                type="button"
+                class="concept-pill-btn {% if w_theme == 'champagne' %}active{% endif %}"
+                data-theme="champagne"
+                onclick="setWeddingTheme('champagne', this)">
+                Şampanya &amp; Bordo
+              </button>
+            </div>
+          </div>
+
+          <div id="wedSavedResultBar" style="display:none; padding:12px 16px; border-radius:14px; background:#E6F6EC; border:1px solid #86EFAC; color:#14532D; font-size:0.86rem; font-weight:700; margin-bottom:14px;"></div>
+
+          <div style="display:flex; gap:10px; flex-wrap:wrap;">
+            <button type="submit" class="btn btn-burgundy" style="flex:1;">
+              Kaydet &amp; Paylaşım Linkini Al →
+            </button>
+            <button type="button" class="btn btn-outline" onclick="openCurrentWeddingShareModal(true)">
+              Sadece Davetiye Görünümü
+            </button>
+          </div>
+        </form>
+      </div>
+
+      <!-- RIGHT: KIRMIZI KURDELE ÇÖZÜLÜŞÜ + BORDO LOŞ IŞIK PARLAMASI + ZARFTAN ÇIKAN MEKTUP -->
+      <div class="inv-preview-stage">
+        <div
+          class="spin-envelope-stage"
+          id="studioEnvelopeScene"
+          onmouseenter="playSpinEnvelope('studioEnvelopeScene')"
+          onclick="toggleSpinEnvelope('studioEnvelopeScene')">
+
+          <!-- Çıkış Animasyonunda Arkada Parlayıp Mektup Tam Çıkınca Biten Güçlü Beyaz Işık & Parıltılar -->
+          <div class="white-radiance-wrap" aria-hidden="true">
+            <div class="white-core-burst"></div>
+            <div class="white-light-rays"></div>
+            <span class="w-sparkle sp-1">✦</span>
+            <span class="w-sparkle sp-2">✦</span>
+            <span class="w-sparkle sp-3">✧</span>
+            <span class="w-sparkle sp-4">✦</span>
+            <span class="w-sparkle sp-5">✦</span>
+            <span class="w-sparkle sp-6">✧</span>
+          </div>
+
+          <!-- Zarf Arka Gövde (z-index: 2) -->
+          <div class="spin-env-back"></div>
+
+          <!-- MEKTUP / DAVETİYE KARTI: Başlangıçta zarfın içinde (z-index: 4) -->
+          <div class="lux-wedding-card spin-card theme-{{ w_theme }} {% if w_visual == 'minimal' %}minimal-mode{% endif %} js-wed-card">
+            <div class="digital-inv-inner-frame"></div>
+
+            <div class="wed-card-visual {% if w_visual == 'minimal' %}is-minimal{% endif %} js-wed-visual-box">
+              <img
+                src="{% if w_visual == 'rings' %}/static/images/invitation.jpg{% elif w_visual == 'ballroom' %}/static/images/gala_dinner.jpg{% else %}/static/images/social_wedding.jpg{% endif %}"
+                alt="Düğün Konsept Görseli"
+                class="wed-banner-photo js-wed-photo" />
+            </div>
+
+            <div class="wed-floating-crest" aria-hidden="true">
+              <svg viewBox="0 0 64 64" width="44" height="44">
+                <circle cx="32" cy="32" r="30" fill="#FAF5EE" stroke="#C9AA7A" stroke-width="2"/>
+                <circle cx="26" cy="33" r="10" fill="none" stroke="#8E1C36" stroke-width="2.6"/>
+                <circle cx="38" cy="33" r="10" fill="none" stroke="#C9AA7A" stroke-width="2.6"/>
+                <path d="M32 17 L34.5 21 L32 23 L29.5 21 Z" fill="#8E1C36"/>
+              </svg>
+            </div>
+
+            <div class="wed-eyebrow">DİJİTAL DÜĞÜN DAVETİYESİ</div>
+
+            <div class="wed-couple-row">
+              <span class="js-wed-bride">{{ w_bride }}</span>
+              <span class="inv-heart-badge">♥</span>
+              <span class="js-wed-groom">{{ w_groom }}</span>
+            </div>
+
+            <p class="wed-msg-line js-wed-msg">{{ w_msg }}</p>
+
+            <div class="wed-date-badge js-wed-date">{{ w_date }}</div>
+            <div class="wed-venue-text">📍 <span class="js-wed-venue">{{ w_venue }}</span></div>
+          </div>
+
+          <!-- Zarf Ön Cep (z-index: 6) -->
+          <div class="spin-env-pocket">
+            <div class="spin-env-label">
+              <strong class="js-wed-couple-preview">{{ w_bride }} ♥ {{ w_groom }}</strong>
+              <span>ÖZEL DÜĞÜN DAVETİYESİ • KURDELEYİ AÇMAK İÇİN DOKUNUN</span>
+            </div>
+          </div>
+
+          <!-- Zarf Üst Üçgen Kapak (z-index: 8) -->
+          <div class="spin-env-flap"></div>
+
+          <!-- KIRMIZI SATEN KURDELE & FİYONK (z-index: 10 — Açılışta çözülüp iki yana kayar!) -->
+          <div class="red-ribbon-wrap" aria-hidden="true">
+            <div class="ribbon-band-left"></div>
+            <div class="ribbon-band-right"></div>
+            <div class="ribbon-bow">
+              <span class="ribbon-loop-left"></span>
+              <span class="ribbon-loop-right"></span>
+              <span class="ribbon-tail-left"></span>
+              <span class="ribbon-tail-right"></span>
+              <span class="ribbon-knot"></span>
+            </div>
+          </div>
+        </div>
+
+        <div style="display:flex; gap:10px; justify-content:center; flex-wrap:wrap; margin-top:10px;">
+          <button type="button" class="btn btn-burgundy btn-sm" onclick="replaySpinEnvelope('studioEnvelopeScene')">
+            ▶ Zarfın Açılışını Oynat
+          </button>
+          <button type="button" class="btn btn-outline btn-sm" onclick="resetSpinEnvelope('studioEnvelopeScene')">
+            ↺ Zarfı Tamamen Kapat
+          </button>
+          <button type="button" class="btn btn-outline btn-sm" onclick="openCurrentWeddingShareModal()">
+            📤 İnsanlara Gönder
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>

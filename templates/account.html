@@ -1,0 +1,643 @@
+{% extends "base.html" %}
+{% block title %}Hesabım • Siparişlerim, Biletlerim &amp; Davetiyelerim{% if current_user.is_admin %} (Yönetici){% endif %} | AhmOrganizasyon{% endblock %}
+
+{% block content %}
+  <div class="page-banner">
+    <div class="container">
+      <div class="breadcrumb"><a href="/">Ana Sayfa</a> <span>›</span> <span>Hesabım &amp; Kişisel Yönetim</span></div>
+      <div style="display:flex; justify-content:space-between; align-items:flex-end; flex-wrap:wrap; gap:20px;">
+        <div>
+          {% if current_user.is_admin %}
+            <div class="admin-hero-badge">👑 KURUCU YÖNETİCİ HESABI • TAM YETKİ AKTİF</div>
+            <h1 class="section-title">
+              Hoş geldiniz, <span class="serif-italic" style="color:var(--champagne);">{{ current_user.full_name }}.</span>
+            </h1>
+            <p style="color:rgba(250,246,240,0.84); max-width:680px; margin-top:8px;">
+              Kendi organizasyon siparişlerinizi, aldığınız etkinlik/davet biletlerinizi ve dijital düğün davetiyelerinizi aşağıdaki bölümlerden düzenleyebilir; ayrıca <strong>Yönetici</strong> sekmesinden tüm üyeleri kontrol edebilirsiniz.
+            </p>
+          {% else %}
+            <div class="eyebrow on-dark"><span class="dot"></span> Kişisel Üye Panelim</div>
+            <h1 class="section-title">
+              Merhaba, <span class="serif-italic" style="color:var(--champagne);">{{ current_user.full_name }}.</span>
+            </h1>
+            <p style="color:rgba(250,246,240,0.84); max-width:660px; margin-top:8px;">
+              Oluşturduğunuz organizasyon siparişlerini düzenleyin, aldığınız etkinlik biletlerini ve LCV davet katılımlarınızı yönetin veya dijital düğün davetiyelerinizi güncelleyin.
+            </p>
+          {% endif %}
+        </div>
+
+        <div style="display:flex; gap:10px; flex-wrap:wrap;">
+          <a href="/planla" class="btn btn-champagne">+ Yeni Sipariş Planla</a>
+          {% if current_user.is_admin %}
+            <a href="/yonetim" class="btn btn-ghost-light">👑 Genel Yönetim (CRUD)</a>
+          {% endif %}
+          <a href="/cikis" class="btn btn-ghost-light">Çıkış Yap</a>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <section class="account-hub-section" style="padding-top:44px; padding-bottom:88px;">
+    <div class="container">
+      <!-- Personal Quick Summary Counters -->
+      <div class="account-kpi-grid">
+        <div class="stat-card clickable-stat" onclick="switchAccountSection('siparisler')">
+          <strong>{{ my_orders|length }}</strong>
+          <span>📋 Organizasyon Siparişim</span>
+        </div>
+        <div class="stat-card clickable-stat" onclick="switchAccountSection('biletler')">
+          <strong>{{ (my_tickets|length) + (my_rsvps|length) }}</strong>
+          <span>🎟️ Aldığım Bilet &amp; Davet</span>
+        </div>
+        <div class="stat-card clickable-stat" onclick="switchAccountSection('davetiyeler')">
+          <strong>{{ my_weddings|length }}</strong>
+          <span>💌 Dijital Düğün Davetiyem</span>
+        </div>
+        <div class="stat-card clickable-stat" onclick="switchAccountSection('profil')">
+          <strong style="font-size:1.3rem;">{% if current_user.is_admin %}👑 Yönetici{% else %}👤 Üye{% endif %}</strong>
+          <span>@{{ current_user.username }} • Ayarlar</span>
+        </div>
+      </div>
+
+      <!-- Account Section Navigation Bar -->
+      <div class="account-nav-bar" id="accountSectionTabs">
+        <button
+          type="button"
+          class="topic-switch-btn {% if active_tab == 'siparisler' %}active{% endif %}"
+          data-acc-tab="siparisler"
+          onclick="switchAccountSection('siparisler')">
+          📋 Siparişlerim &amp; Düzenleme ({{ my_orders|length }})
+        </button>
+        <button
+          type="button"
+          class="topic-switch-btn {% if active_tab == 'biletler' %}active{% endif %}"
+          data-acc-tab="biletler"
+          onclick="switchAccountSection('biletler')">
+          🎟️ Biletlerim &amp; Davet Katılımlarım ({{ (my_tickets|length) + (my_rsvps|length) }})
+        </button>
+        <button
+          type="button"
+          class="topic-switch-btn {% if active_tab == 'davetiyeler' %}active{% endif %}"
+          data-acc-tab="davetiyeler"
+          onclick="switchAccountSection('davetiyeler')">
+          💌 Dijital Düğün Davetiyelerim ({{ my_weddings|length }})
+        </button>
+        <button
+          type="button"
+          class="topic-switch-btn {% if active_tab == 'profil' %}active{% endif %}"
+          data-acc-tab="profil"
+          onclick="switchAccountSection('profil')">
+          👤 Profil &amp; Şifre Ayarlarım
+        </button>
+        {% if current_user.is_admin %}
+        <button
+          type="button"
+          class="topic-switch-btn {% if active_tab == 'yonetici' %}active{% endif %}"
+          data-acc-tab="yonetici"
+          onclick="switchAccountSection('yonetici')">
+          👑 Yönetici • Üyeler &amp; Biletler ({{ all_users|length }})
+        </button>
+        {% endif %}
+      </div>
+
+      <!-- ======================== TAB 1: ORGANİZASYON SİPARİŞLERİM & DÜZENLEME ======================== -->
+      <div class="topic-panel {% if active_tab == 'siparisler' %}active{% endif %}" id="acc-panel-siparisler">
+        <div class="calm-category-header" style="margin-bottom:22px;">
+          <div>
+            <h3>📋 Organizasyon Siparişlerim &amp; Rezervasyonlarım</h3>
+            <p>Oluşturduğunuz organizasyon paketlerinin tarihini, mekanını, davetli kişi sayısını (bütçe otomatik güncellenir) ve özel notlarını buradan düzenleyebilirsiniz.</p>
+          </div>
+          <a href="/planla" class="btn btn-burgundy btn-sm">+ Yeni Organizasyon Siparişi Ver →</a>
+        </div>
+
+        {% if my_orders %}
+        <div class="personal-cards-grid">
+          {% for ord in my_orders %}
+          <article class="personal-order-card {% if ord.status == 'İptal Edildi' %}is-cancelled{% endif %}">
+            <div class="order-card-top">
+              <div style="display:flex; align-items:center; gap:10px; flex-wrap:wrap;">
+                <span class="code-tag">{{ ord.event_code }}</span>
+                <span style="font-size:0.82rem; font-weight:800; color:var(--burgundy);">{{ ord.category_title }}</span>
+              </div>
+              <span class="badge-status {% if ord.status == 'Kutlamaya Hazır' %}st-hazir{% elif ord.status == 'Mekan Onaylı' %}st-onayli{% elif ord.status == 'İptal Edildi' %}st-iptal{% else %}st-planlamada{% endif %}">
+                ● {{ ord.status }}
+              </span>
+            </div>
+
+            <h4 class="order-card-title">{{ ord.title }}</h4>
+            <div class="order-card-sub">📦 Paket: <strong>{{ ord.package_name }}</strong></div>
+
+            <div class="order-meta-grid">
+              <div><small>Tarih</small><strong>📅 {{ ord.event_date }}</strong></div>
+              <div><small>Mekan / Salon</small><strong>📍 {{ ord.venue_name }}</strong></div>
+              <div><small>Kişi &amp; LCV</small><strong>👥 {{ ord.guest_capacity }} Kişi (LCV: {{ ord.rsvp_confirmed }})</strong></div>
+              <div><small>Tahmini Tutar</small><strong style="color:var(--burgundy);">{{ "{:,.0f}".format(ord.estimated_budget).replace(",", ".") }} ₺</strong></div>
+            </div>
+
+            {% if ord.notes %}
+            <p class="order-notes-box">📝 <strong>Not:</strong> {{ ord.notes }}</p>
+            {% endif %}
+
+            <div class="order-card-actions">
+              <button
+                type="button"
+                class="btn btn-burgundy btn-sm"
+                onclick='openMyOrderEditModal({{ ord|tojson }})'>
+                ✏️ Siparişi Düzenle
+              </button>
+              <a href="/davetiye?kod={{ ord.event_code }}" class="btn btn-outline btn-sm">💌 LCV &amp; Davetiyesi</a>
+              {% if ord.status != 'İptal Edildi' %}
+              <button
+                type="button"
+                class="act-btn danger"
+                onclick="cancelMyOrder({{ ord.id }}, '{{ ord.event_code }}')">
+                İptal Et
+              </button>
+              {% else %}
+              <button
+                type="button"
+                class="act-btn"
+                onclick="deleteMyOrderPermanently({{ ord.id }}, '{{ ord.event_code }}')">
+                Kaydı Sil
+              </button>
+              {% endif %}
+            </div>
+          </article>
+          {% endfor %}
+        </div>
+        {% else %}
+        <div class="empty-personal-box">
+          <h4>Henüz kayıtlı bir organizasyon siparişiniz bulunmuyor.</h4>
+          <p>Düğün, mezuniyet, doğum günü, gala yemeği veya kurumsal etkinlik paketi seçip kişi sayısına göre sipariş oluşturduğunuzda burada listelenir.</p>
+          <a href="/planla" class="btn btn-burgundy">İlk Organizasyon Siparişimi Oluştur →</a>
+        </div>
+        {% endif %}
+      </div>
+
+      <!-- ======================== TAB 2: BİLETLERİM & DAVET KATILIMLARIM ======================== -->
+      <div class="topic-panel {% if active_tab == 'biletler' %}active{% endif %}" id="acc-panel-biletler">
+        <!-- Quick Ticket / Invitation Pass Creator -->
+        <div class="planner-form-card" style="margin-bottom:28px;">
+          <div class="eyebrow"><span class="dot"></span> 🎟️ Yeni Dijital Etkinlik Bileti / Davet Giriş Kartı Al</div>
+          <h3 style="font-size:1.32rem; color:var(--burgundy-dark); margin-bottom:6px;">Aktif Etkinliklere Bilet veya Davet Kartı Oluşturun</h3>
+          <p style="font-size:0.88rem; color:var(--muted); margin-bottom:18px;">
+            Katılacağınız konser, mezuniyet balosu, festival, lansman veya düğün daveti için adınıza özel QR kodlu dijital giriş kartınızı hemen oluşturun.
+          </p>
+
+          <form id="createTicketForm" onsubmit="submitNewUserTicket(event)">
+            <div class="form-grid-2">
+              <div class="field" style="margin-bottom:14px;">
+                <label for="newTicketEventId">1. Katılacağınız Etkinlik / Davet *</label>
+                <select id="newTicketEventId" required>
+                  {% for ev in available_events %}
+                  <option value="{{ ev.id }}">{{ ev.event_code }} • {{ ev.title }} ({{ ev.event_date }})</option>
+                  {% endfor %}
+                </select>
+              </div>
+              <div class="field" style="margin-bottom:14px;">
+                <label for="newTicketTier">2. Bilet / Davet Sınıfı *</label>
+                <select id="newTicketTier">
+                  {% for tier_name, tier_price in ticket_tiers.items() %}
+                  <option value="{{ tier_name }}">
+                    {{ tier_name }} ({{ 'Ücretsiz' if tier_price == 0 else ("{:,.0f}".format(tier_price).replace(",", ".") ~ ' ₺ / kişi') }})
+                  </option>
+                  {% endfor %}
+                </select>
+              </div>
+            </div>
+
+            <div class="form-grid-3">
+              <div class="field" style="margin-bottom:14px;">
+                <label for="newTicketHolder">3. Bilet Sahibi Ad Soyad *</label>
+                <input type="text" id="newTicketHolder" value="{{ current_user.full_name }}" required />
+              </div>
+              <div class="field" style="margin-bottom:14px;">
+                <label for="newTicketSeats">4. Kişi / Koltuk Sayısı</label>
+                <input type="number" id="newTicketSeats" min="1" max="10" value="2" required />
+              </div>
+              <div class="field" style="margin-bottom:14px;">
+                <label for="newTicketNote">5. Masa / Koltuk / Menü Notu</label>
+                <input type="text" id="newTicketNote" placeholder="Örn: Sahne önü masa, vejetaryen..." />
+              </div>
+            </div>
+
+            <button type="submit" class="btn btn-burgundy">🎟️ Dijital Biletimi Oluştur &amp; Hesabıma Ekle →</button>
+          </form>
+        </div>
+
+        <!-- Issued Digital QR Tickets -->
+        <h3 style="font-size:1.3rem; color:var(--burgundy-dark); margin-bottom:14px;">🎟️ Aldığım Dijital Biletler &amp; Giriş Kartları ({{ my_tickets|length }})</h3>
+        {% if my_tickets %}
+        <div class="tickets-list-grid" style="margin-bottom:34px;">
+          {% for tk in my_tickets %}
+          <article class="vip-ticket-card {% if tk.status == 'İptal Edildi' %}is-cancelled{% endif %}">
+            <div class="vip-ticket-main">
+              <div style="display:flex; justify-content:space-between; align-items:center; gap:10px; flex-wrap:wrap; margin-bottom:8px;">
+                <span class="vip-ticket-tier">{{ tk.ticket_tier }}</span>
+                <span class="badge-status {% if tk.status == 'Aktif' %}st-hazir{% else %}st-iptal{% endif %}">● {{ tk.status }}</span>
+              </div>
+              <h4>{{ tk.event_title }}</h4>
+              <p class="vip-ticket-meta">📅 {{ tk.event_date }} &nbsp;•&nbsp; 📍 {{ tk.venue_name }}</p>
+
+              <div class="vip-ticket-details">
+                <span>👤 <strong>{{ tk.holder_name }}</strong></span>
+                <span>🪑 <strong>{{ tk.seat_count }} Kişilik</strong></span>
+                <span>💳 <strong>{{ 'Ücretsiz Davetli' if tk.total_price == 0 else ("{:,.0f}".format(tk.total_price).replace(",", ".") ~ ' ₺') }}</strong></span>
+              </div>
+              {% if tk.seat_note %}
+              <small class="vip-ticket-note">📝 {{ tk.seat_note }}</small>
+              {% endif %}
+
+              <div style="display:flex; gap:8px; flex-wrap:wrap; margin-top:14px;">
+                <button type="button" class="btn btn-burgundy btn-sm" onclick='openMyTicketEditModal({{ tk|tojson }})'>✏️ Bileti Düzenle</button>
+                <button type="button" class="act-btn danger" onclick="deleteMyTicket({{ tk.id }}, '{{ tk.ticket_code }}')">Sil / İptal</button>
+              </div>
+            </div>
+
+            <div class="vip-ticket-stub">
+              <div class="qr-mini-box" aria-hidden="true">
+                <svg viewBox="0 0 64 64" width="58" height="58">
+                  <rect width="64" height="64" rx="8" fill="#FFFDF9"/>
+                  <rect x="6" y="6" width="18" height="18" fill="#641d31"/>
+                  <rect x="10" y="10" width="10" height="10" fill="#FFFDF9"/>
+                  <rect x="12" y="12" width="6" height="6" fill="#641d31"/>
+                  <rect x="40" y="6" width="18" height="18" fill="#641d31"/>
+                  <rect x="44" y="10" width="10" height="10" fill="#FFFDF9"/>
+                  <rect x="46" y="12" width="6" height="6" fill="#641d31"/>
+                  <rect x="6" y="40" width="18" height="18" fill="#641d31"/>
+                  <rect x="10" y="44" width="10" height="10" fill="#FFFDF9"/>
+                  <rect x="12" y="46" width="6" height="6" fill="#641d31"/>
+                  <rect x="28" y="8" width="6" height="6" fill="#641d31"/>
+                  <rect x="28" y="20" width="8" height="8" fill="#641d31"/>
+                  <rect x="8" y="28" width="12" height="6" fill="#641d31"/>
+                  <rect x="26" y="34" width="10" height="10" fill="#641d31"/>
+                  <rect x="40" y="28" width="8" height="8" fill="#641d31"/>
+                  <rect x="50" y="38" width="8" height="18" fill="#641d31"/>
+                  <rect x="34" y="48" width="12" height="8" fill="#641d31"/>
+                </svg>
+              </div>
+              <strong class="ticket-code-pill">{{ tk.ticket_code }}</strong>
+              <small>{{ tk.event_code }}</small>
+            </div>
+          </article>
+          {% endfor %}
+        </div>
+        {% else %}
+        <div class="empty-personal-box" style="margin-bottom:32px;">
+          <h4>Henüz adınıza düzenlenmiş bir dijital bilet yok.</h4>
+          <p>Yukarıdaki formdan herhangi bir etkinliği seçerek saniyeler içinde QR kodlu biletinizi oluşturabilirsiniz.</p>
+        </div>
+        {% endif %}
+
+        <!-- User's RSVP Invitation Attendances -->
+        <h3 style="font-size:1.25rem; color:var(--burgundy-dark); margin-bottom:12px;">💌 LCV Davet Katılım Bildirimlerim ({{ my_rsvps|length }})</h3>
+        {% if my_rsvps %}
+        <div class="personal-cards-grid">
+          {% for rv in my_rsvps %}
+          <div class="personal-order-card">
+            <div class="order-card-top">
+              <span class="code-tag">{{ rv.event_code }}</span>
+              <span class="badge-status {% if rv.attendance_status == 'Katılıyor' %}st-hazir{% else %}st-iptal{% endif %}">
+                ✓ {{ rv.attendance_status }} ({{ rv.attendee_count }} Kişi)
+              </span>
+            </div>
+            <h4 class="order-card-title" style="font-size:1.12rem;">{{ rv.event_title }}</h4>
+            <p style="font-size:0.86rem; color:var(--muted); margin-bottom:10px;">📅 {{ rv.event_date }} • 📍 {{ rv.venue_name }}</p>
+            {% if rv.note %}
+            <p class="order-notes-box">📝 {{ rv.note }}</p>
+            {% endif %}
+            <div class="order-card-actions">
+              <button type="button" class="btn btn-outline btn-sm" onclick='openMyRsvpEditModal({{ rv|tojson }})'>✏️ Katılımı Düzenle</button>
+              <button type="button" class="act-btn danger" onclick="deleteMyRsvp({{ rv.id }})">Kaydı Sil</button>
+            </div>
+          </div>
+          {% endfor %}
+        </div>
+        {% else %}
+        <div class="empty-personal-box">
+          <p style="margin-bottom:12px;">Davetiye koduyla LCV katılım bildirimi yaptığınız davetler burada görünür.</p>
+          <a href="/davetiye" class="btn btn-outline btn-sm">Davetiye &amp; LCV Sayfasına Git →</a>
+        </div>
+        {% endif %}
+      </div>
+
+      <!-- ======================== TAB 3: DİJİTAL DÜĞÜN DAVETİYELERİM ======================== -->
+      <div class="topic-panel {% if active_tab == 'davetiyeler' %}active{% endif %}" id="acc-panel-davetiyeler">
+        <div class="calm-category-header" style="margin-bottom:22px;">
+          <div>
+            <h3>💌 Tasarladığım Dijital Düğün Davetiyelerim</h3>
+            <p>Kaydettiğiniz zarflı dijital düğün davetiyelerinin isimlerini, tarihini, mekanını ve davetiye sözünü buradan güncelleyebilir veya zarf animasyonuyla açabilirsiniz.</p>
+          </div>
+          <a href="/davetiye" class="btn btn-burgundy btn-sm">+ Yeni Düğün Davetiyesi Tasarla →</a>
+        </div>
+
+        {% if my_weddings %}
+        <div class="personal-cards-grid">
+          {% for wi in my_weddings %}
+          <article class="personal-order-card">
+            <div class="order-card-top">
+              <span class="code-tag">♥ {{ wi.invite_code }}</span>
+              <span class="badge-status st-onayli">Tema: {{ wi.theme_key|capitalize }}</span>
+            </div>
+            <h4 class="order-card-title" style="font-family:'Playfair Display', Georgia, serif; font-size:1.45rem;">
+              {{ wi.bride_name }} <span style="color:var(--burgundy);">♥</span> {{ wi.groom_name }}
+            </h4>
+            <p style="font-size:0.88rem; font-weight:700; color:var(--burgundy); margin-bottom:6px;">📅 {{ wi.wedding_date_text }}</p>
+            <p style="font-size:0.86rem; color:var(--muted); margin-bottom:10px;">📍 {{ wi.venue_name }}</p>
+            <p class="order-notes-box">“{{ wi.message_text }}”</p>
+            <div class="order-card-actions">
+              <button type="button" class="btn btn-burgundy btn-sm" onclick='openMyWeddingEditModal({{ wi|tojson }})'>✏️ Düzenle</button>
+              <button
+                type="button"
+                class="btn btn-outline btn-sm"
+                onclick="openWeddingShareModal('{{ wi.invite_code }}', '{{ wi.bride_name|e }}', '{{ wi.groom_name|e }}', '{{ wi.wedding_date_text|e }}', '{{ wi.venue_name|e }}')">
+                📤 Paylaş / Gönder
+              </button>
+              <a href="/?davet={{ wi.invite_code }}" target="_blank" class="btn btn-outline btn-sm">Davetiyeyi Aç</a>
+              <button type="button" class="act-btn danger" onclick="deleteMyWeddingInvitation({{ wi.id }}, '{{ wi.invite_code }}')">Sil</button>
+            </div>
+          </article>
+          {% endfor %}
+        </div>
+        {% else %}
+        <div class="empty-personal-box">
+          <h4>Henüz kaydettiğiniz bir dijital düğün davetiyesi yok.</h4>
+          <p>Gelin ve damat isimlerini yazarak imleçle zarftan çıkan özel düğün davetiyenizi hemen oluşturup hesabınıza kaydedebilirsiniz.</p>
+          <a href="/davetiye" class="btn btn-burgundy">♥ Dijital Düğün Davetiyesi Oluştur →</a>
+        </div>
+        {% endif %}
+      </div>
+
+      <!-- ======================== TAB 4: PROFİL & ŞİFRE AYARLARIM ======================== -->
+      <div class="topic-panel {% if active_tab == 'profil' %}active{% endif %}" id="acc-panel-profil">
+        <div class="planner-form-card" style="max-width:740px;">
+          <div class="eyebrow">
+            <span class="dot"></span>
+            {% if current_user.is_admin %}👑 Yönetici Hesap Ayarlarım{% else %}👤 Üye Profil Bilgilerim{% endif %}
+          </div>
+          <h3 style="font-size:1.4rem; color:var(--burgundy-dark); margin-bottom:6px;">Hesap Bilgilerini &amp; Şifreyi Güncelle</h3>
+          <p style="font-size:0.88rem; color:var(--muted); margin-bottom:20px;">
+            Adınızı, kullanıcı adınızı, iletişim bilgilerinizi veya giriş şifrenizi dilediğiniz zaman güncelleyebilirsiniz.
+          </p>
+
+          <form id="profileUpdateForm" onsubmit="submitProfileUpdate(event)">
+            <div class="form-grid-2">
+              <div class="field">
+                <label for="profFullName">Ad Soyad *</label>
+                <input type="text" id="profFullName" value="{{ current_user.full_name }}" required />
+              </div>
+              <div class="field">
+                <label for="profUsername">Kullanıcı Adı *</label>
+                <input type="text" id="profUsername" value="{{ current_user.username }}" required />
+              </div>
+            </div>
+
+            <div class="form-grid-2">
+              <div class="field">
+                <label for="profEmail">E-posta Adresi *</label>
+                <input type="email" id="profEmail" value="{{ current_user.email }}" required />
+              </div>
+              <div class="field">
+                <label for="profPhone">Telefon</label>
+                <input type="text" id="profPhone" value="{{ current_user.phone }}" placeholder="0532 000 00 00" />
+              </div>
+            </div>
+
+            <div class="field">
+              <label for="profNewPassword">Yeni Şifre Belirle <small style="font-weight:600; color:var(--muted);">(Değiştirmek istemiyorsanız boş bırakın)</small></label>
+              <input type="password" id="profNewPassword" placeholder="Yeni şifreniz (en az 4 karakter)" />
+            </div>
+
+            <button type="submit" class="btn btn-burgundy">Bilgilerimi Kaydet ✓</button>
+          </form>
+        </div>
+      </div>
+
+      <!-- ======================== TAB 5: YÖNETİCİ KONTROLÜ (HAMZA ADMIN ONLY) ======================== -->
+      {% if current_user.is_admin %}
+      <div class="topic-panel {% if active_tab == 'yonetici' %}active{% endif %}" id="acc-panel-yonetici">
+        <div class="auth-layout-grid">
+          <div class="planner-form-card">
+            <div class="eyebrow"><span class="dot"></span> 👑 Kayıtlı Hesaplar ({{ all_users|length }})</div>
+            <h3 style="font-size:1.32rem; color:var(--burgundy-dark); margin-bottom:14px;">Site Kullanıcıları &amp; Yetkiler</h3>
+            <div style="display:grid; gap:10px; max-height:420px; overflow-y:auto;">
+              {% for u in all_users %}
+              <div class="admin-user-row {% if u.is_admin %}is-admin-row{% endif %}">
+                <div>
+                  <strong style="color:var(--burgundy-dark); font-size:0.95rem;">
+                    {% if u.is_admin %}👑 {% else %}👤 {% endif %}{{ u.full_name }}
+                  </strong>
+                  <small style="display:block; color:var(--muted);">@{{ u.username }} • {{ u.email }}</small>
+                </div>
+                {% if u.is_admin %}
+                  <span class="role-badge-admin">👑 Yönetici</span>
+                {% else %}
+                  <span class="badge-status st-planlamada">Üye</span>
+                {% endif %}
+              </div>
+              {% endfor %}
+            </div>
+          </div>
+
+          <div class="planner-form-card">
+            <div class="eyebrow"><span class="dot"></span> 🎟️ Sitedeki Tüm Biletler ({{ all_tickets|length }})</div>
+            <h3 style="font-size:1.32rem; color:var(--burgundy-dark); margin-bottom:14px;">Kesilen Dijital Etkinlik Biletleri</h3>
+            <div style="display:grid; gap:10px; max-height:420px; overflow-y:auto;">
+              {% for tk in all_tickets %}
+              <div class="admin-user-row">
+                <div>
+                  <strong style="color:var(--burgundy-dark); font-size:0.9rem;">{{ tk.ticket_code }} • {{ tk.holder_name }} ({{ tk.seat_count }} Kişi)</strong>
+                  <small style="display:block; color:var(--muted);">{{ tk.event_title }} • {{ tk.ticket_tier }}</small>
+                </div>
+                <span class="badge-status {% if tk.status == 'Aktif' %}st-hazir{% else %}st-iptal{% endif %}">{{ tk.status }}</span>
+              </div>
+              {% endfor %}
+            </div>
+          </div>
+        </div>
+      </div>
+      {% endif %}
+    </div>
+  </section>
+
+  <!-- ======================== MODAL 1: EDIT MY ORDER ======================== -->
+  <div class="modal-backdrop" id="myOrderEditModal">
+    <div class="modal-card">
+      <button class="modal-close" onclick="closeModal('myOrderEditModal')">✕</button>
+      <div class="eyebrow"><span class="dot"></span> 📋 Siparişi Düzenle</div>
+      <h3 style="font-size:1.38rem; color:var(--burgundy-dark); margin-bottom:16px;">Organizasyon Sipariş Bilgilerim</h3>
+
+      <form id="myOrderEditForm" onsubmit="submitMyOrderEdit(event)">
+        <input type="hidden" id="myOrdId" />
+        <div class="field">
+          <label>Etkinlik / Organizasyon Başlığı *</label>
+          <input type="text" id="myOrdTitle" required />
+        </div>
+        <div class="form-grid-2">
+          <div class="field">
+            <label>Mekan / Salon Tercihi *</label>
+            <input type="text" id="myOrdVenue" required />
+          </div>
+          <div class="field">
+            <label>Etkinlik Tarihi *</label>
+            <input type="date" id="myOrdDate" required />
+          </div>
+        </div>
+        <div class="form-grid-2">
+          <div class="field">
+            <label>Davetli Kişi Sayısı <small style="color:var(--muted);">(Bütçe otomatik güncellenir)</small></label>
+            <input type="number" id="myOrdCap" min="2" max="5000" required />
+          </div>
+          <div class="field">
+            <label>Sipariş Durumu</label>
+            <select id="myOrdStatus">
+              <option value="Planlamada">Planlamada</option>
+              <option value="Mekan Onaylı">Mekan Onaylı</option>
+              <option value="Kutlamaya Hazır">Kutlamaya Hazır</option>
+              <option value="İptal Edildi">İptal Edildi</option>
+            </select>
+          </div>
+        </div>
+        <div class="field">
+          <label>Özel Menü, Sahne veya Organizasyon Notlarım</label>
+          <textarea id="myOrdNotes" rows="2"></textarea>
+        </div>
+        <div style="display:flex; justify-content:flex-end; gap:10px;">
+          <button type="button" class="btn btn-outline" onclick="closeModal('myOrderEditModal')">Vazgeç</button>
+          <button type="submit" class="btn btn-burgundy">Siparişimi Güncelle ✓</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- ======================== MODAL 2: EDIT MY TICKET ======================== -->
+  <div class="modal-backdrop" id="myTicketEditModal">
+    <div class="modal-card">
+      <button class="modal-close" onclick="closeModal('myTicketEditModal')">✕</button>
+      <div class="eyebrow"><span class="dot"></span> 🎟️ Dijital Bileti Düzenle</div>
+      <h3 style="font-size:1.38rem; color:var(--burgundy-dark); margin-bottom:16px;">Bilet &amp; Koltuk Bilgilerini Güncelle</h3>
+
+      <form id="myTicketEditForm" onsubmit="submitMyTicketEdit(event)">
+        <input type="hidden" id="myTkId" />
+        <div class="form-grid-2">
+          <div class="field">
+            <label>Bilet Sahibi Ad Soyad *</label>
+            <input type="text" id="myTkHolder" required />
+          </div>
+          <div class="field">
+            <label>Kişi / Koltuk Sayısı *</label>
+            <input type="number" id="myTkSeats" min="1" max="10" required />
+          </div>
+        </div>
+        <div class="form-grid-2">
+          <div class="field">
+            <label>Bilet Sınıfı</label>
+            <select id="myTkTier">
+              {% for tier_name, tier_price in ticket_tiers.items() %}
+              <option value="{{ tier_name }}">{{ tier_name }}</option>
+              {% endfor %}
+            </select>
+          </div>
+          <div class="field">
+            <label>Bilet Durumu</label>
+            <select id="myTkStatus">
+              <option value="Aktif">Aktif</option>
+              <option value="İptal Edildi">İptal Edildi</option>
+            </select>
+          </div>
+        </div>
+        <div class="field">
+          <label>Masa / Koltuk / Menü Notu</label>
+          <input type="text" id="myTkNote" />
+        </div>
+        <div style="display:flex; justify-content:flex-end; gap:10px;">
+          <button type="button" class="btn btn-outline" onclick="closeModal('myTicketEditModal')">Vazgeç</button>
+          <button type="submit" class="btn btn-burgundy">Biletimi Güncelle ✓</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- ======================== MODAL 3: EDIT MY RSVP ======================== -->
+  <div class="modal-backdrop" id="myRsvpEditModal">
+    <div class="modal-card">
+      <button class="modal-close" onclick="closeModal('myRsvpEditModal')">✕</button>
+      <div class="eyebrow"><span class="dot"></span> 💌 LCV Katılımımı Düzenle</div>
+      <h3 style="font-size:1.35rem; color:var(--burgundy-dark); margin-bottom:16px;">Davet Katılım Bilgileri</h3>
+
+      <form id="myRsvpEditForm" onsubmit="submitMyRsvpEdit(event)">
+        <input type="hidden" id="myRvId" />
+        <div class="form-grid-2">
+          <div class="field">
+            <label>Katılımcı Kişi Sayısı</label>
+            <input type="number" id="myRvCount" min="1" max="20" required />
+          </div>
+          <div class="field">
+            <label>Katılım Durumu</label>
+            <select id="myRvStatus">
+              <option value="Katılıyor">Katılıyor</option>
+              <option value="Katılamıyor">Katılamıyor</option>
+            </select>
+          </div>
+        </div>
+        <div class="field">
+          <label>Menü / Masa Notum</label>
+          <input type="text" id="myRvNote" />
+        </div>
+        <div style="display:flex; justify-content:flex-end; gap:10px;">
+          <button type="button" class="btn btn-outline" onclick="closeModal('myRsvpEditModal')">Vazgeç</button>
+          <button type="submit" class="btn btn-burgundy">Katılımımı Güncelle ✓</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- ======================== MODAL 4: EDIT MY WEDDING INVITATION ======================== -->
+  <div class="modal-backdrop" id="myWeddingEditModal">
+    <div class="modal-card">
+      <button class="modal-close" onclick="closeModal('myWeddingEditModal')">✕</button>
+      <div class="eyebrow"><span class="dot"></span> 💌 Dijital Düğün Davetiyemi Düzenle</div>
+      <h3 style="font-size:1.35rem; color:var(--burgundy-dark); margin-bottom:16px;">Gelin, Damat &amp; Mekan Bilgileri</h3>
+
+      <form id="myWeddingEditForm" onsubmit="submitMyWeddingEdit(event)">
+        <input type="hidden" id="myWedId" />
+        <div class="form-grid-2">
+          <div class="field">
+            <label>Gelin Adı *</label>
+            <input type="text" id="myWedBride" required />
+          </div>
+          <div class="field">
+            <label>Damat Adı *</label>
+            <input type="text" id="myWedGroom" required />
+          </div>
+        </div>
+        <div class="form-grid-2">
+          <div class="field">
+            <label>Düğün Tarihi &amp; Saati *</label>
+            <input type="text" id="myWedDate" required />
+          </div>
+          <div class="field">
+            <label>Renk Konsepti</label>
+            <select id="myWedTheme">
+              <option value="ivory">Kırık Beyaz &amp; Altın</option>
+              <option value="burgundy">İmza Koyu Bordo</option>
+              <option value="champagne">Şampanya &amp; Bordo</option>
+            </select>
+          </div>
+        </div>
+        <div class="field">
+          <label>Düğün Salonu / Mekan *</label>
+          <input type="text" id="myWedVenue" required />
+        </div>
+        <div class="field">
+          <label>Davetiye Sözü</label>
+          <textarea id="myWedMsg" rows="2"></textarea>
+        </div>
+        <div style="display:flex; justify-content:flex-end; gap:10px;">
+          <button type="button" class="btn btn-outline" onclick="closeModal('myWeddingEditModal')">Vazgeç</button>
+          <button type="submit" class="btn btn-burgundy">Davetiyemi Güncelle ✓</button>
+        </div>
+      </form>
+    </div>
+  </div>
+{% endblock %}

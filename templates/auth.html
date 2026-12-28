@@ -1,0 +1,161 @@
+{% extends "base.html" %}
+{% block title %}Giriş Yap &amp; Kayıt Ol | AhmOrganizasyon{% endblock %}
+
+{% block content %}
+  <div class="page-banner">
+    <div class="container">
+      <div class="breadcrumb"><a href="/">Ana Sayfa</a> <span>›</span> <span>Üye &amp; Yönetici Girişi</span></div>
+      <h1 class="section-title">
+        Hesabınıza <span class="serif-italic" style="color:var(--champagne);">hoş geldiniz.</span>
+      </h1>
+      <p style="color:rgba(250,246,240,0.82); max-width:640px; margin-top:10px;">
+        Organizasyonlarınızı takip etmek, dijital düğün davetiyelerinizi kaydetmek veya yönetici yetkileriyle platformu yönetmek için giriş yapın ya da yeni hesap oluşturun.
+      </p>
+    </div>
+  </div>
+
+  <section style="background:var(--off-white); padding-top:54px; padding-bottom:84px;">
+    <div class="container">
+      <div class="auth-layout-grid">
+        <!-- Left: Auth Tabs Card (Login & Register) -->
+        <div class="planner-form-card auth-card">
+          <div class="auth-tab-switcher">
+            <button
+              type="button"
+              id="tabBtnLogin"
+              class="auth-tab-btn {% if initial_tab != 'register' %}active{% endif %}"
+              onclick="switchAuthTab('login')">
+              Giriş Yap
+            </button>
+            <button
+              type="button"
+              id="tabBtnRegister"
+              class="auth-tab-btn {% if initial_tab == 'register' %}active{% endif %}"
+              onclick="switchAuthTab('register')">
+              Yeni Kayıt Ol
+            </button>
+          </div>
+
+          <div id="authAlertBox" class="auth-alert" style="display:none;"></div>
+
+          <!-- LOGIN FORM -->
+          <form id="loginForm" class="auth-panel {% if initial_tab != 'register' %}active{% endif %}" onsubmit="submitLoginForm(event)">
+            <div class="field">
+              <label for="loginIdentifier">E-posta Adresi veya Kullanıcı Adı *</label>
+              <input
+                type="text"
+                id="loginIdentifier"
+                placeholder="Örn: ad@eposta.com"
+                autocomplete="username"
+                required />
+            </div>
+
+            <div class="field">
+              <label for="loginPassword">Şifre *</label>
+              <input
+                type="password"
+                id="loginPassword"
+                placeholder="Şifrenizi giriniz"
+                autocomplete="current-password"
+                required />
+            </div>
+
+            <button type="submit" class="btn btn-burgundy" style="width:100%; padding:14px 24px; font-size:0.98rem;">
+              Hesabıma Giriş Yap →
+            </button>
+
+            <p style="text-align:center; font-size:0.88rem; color:var(--muted); margin-top:18px;">
+              Henüz hesabınız yok mu?
+              <a href="javascript:void(0)" onclick="switchAuthTab('register')" style="color:var(--burgundy); font-weight:800; text-decoration:none;">Hemen Kayıt Olun</a>
+            </p>
+          </form>
+
+          <!-- REGISTER FORM -->
+          <form id="registerForm" class="auth-panel {% if initial_tab == 'register' %}active{% endif %}" onsubmit="submitRegisterForm(event)">
+            <div class="form-grid-2">
+              <div class="field">
+                <label for="regFullName">Ad Soyad *</label>
+                <input type="text" id="regFullName" placeholder="Adınız Soyadınız" required />
+              </div>
+              <div class="field">
+                <label for="regUsername">Kullanıcı Adı</label>
+                <input type="text" id="regUsername" placeholder="Örn: ahmetyilmaz" />
+              </div>
+            </div>
+
+            <div class="form-grid-2">
+              <div class="field">
+                <label for="regEmail">E-posta Adresi *</label>
+                <input type="email" id="regEmail" placeholder="ad@ornek.com" required />
+              </div>
+              <div class="field">
+                <label for="regPhone">Telefon Numarası</label>
+                <input type="text" id="regPhone" placeholder="0532 000 00 00" />
+              </div>
+            </div>
+
+            <div class="form-grid-2">
+              <div class="field">
+                <label for="regPassword">Şifre Belirleyin *</label>
+                <input type="password" id="regPassword" placeholder="En az 4 karakter" minlength="4" required />
+              </div>
+              <div class="field">
+                <label for="regPasswordConfirm">Şifre Tekrar *</label>
+                <input type="password" id="regPasswordConfirm" placeholder="Şifrenizi tekrar yazın" minlength="4" required />
+              </div>
+            </div>
+
+            <button type="submit" class="btn btn-burgundy" style="width:100%; padding:14px 24px; font-size:0.98rem;">
+              Üyeliğimi Oluştur &amp; Giriş Yap →
+            </button>
+
+            <p style="text-align:center; font-size:0.88rem; color:var(--muted); margin-top:18px;">
+              Zaten üye misiniz?
+              <a href="javascript:void(0)" onclick="switchAuthTab('login')" style="color:var(--burgundy); font-weight:800; text-decoration:none;">Giriş Yapın</a>
+            </p>
+          </form>
+        </div>
+
+        <!-- Right: Admin & Membership Info Card -->
+        <aside class="quote-card" style="position:static;">
+          <div class="eyebrow on-dark" style="margin-bottom:14px;"><span class="dot"></span> Hesap &amp; Yetki Sistemi</div>
+          <h3 style="font-size:1.5rem; margin-bottom:10px;">AhmOrganizasyon Üyelik Avantajları</h3>
+          <p style="font-size:0.92rem; color:rgba(250,246,240,0.82); margin-bottom:22px;">
+            Kayıtlı üyelerimiz ve yöneticimiz için tüm etkinlik planları ve dijital düğün davetiyeleri SQLite veritabanında güvenle saklanır.
+          </p>
+
+          <div style="display:grid; gap:12px; margin-bottom:26px;">
+            <div class="auth-feature-item">
+              <span>👑</span>
+              <div>
+                <strong>Kurucu Yönetici Girişi (Hamza)</strong>
+                <small>Yönetici hesabınızla giriş yaptığınızda üst menüde ve tüm sayfalarda <strong>YÖNETİCİ</strong> rozetiniz görünür; tüm kayıtları ve üyeleri yönetebilirsiniz.</small>
+              </div>
+            </div>
+            <div class="auth-feature-item">
+              <span>♥</span>
+              <div>
+                <strong>Dijital Düğün Davetiyesi Kaydı</strong>
+                <small>Gelin ve damat isimleriyle hazırladığınız zarflı dijital düğün davetiyelerini hesabınızla kaydedip paylaşabilirsiniz.</small>
+              </div>
+            </div>
+            <div class="auth-feature-item">
+              <span>📋</span>
+              <div>
+                <strong>Anlık LCV &amp; Bütçe Takibi</strong>
+                <small>Oluşturduğunuz organizasyonların kişi sayısı, masa düzeni ve onaylı davetli listesine her an ulaşabilirsiniz.</small>
+              </div>
+            </div>
+          </div>
+
+          <div style="background:rgba(250,246,240,0.09); border:1px solid rgba(223,195,160,0.35); border-radius:18px; padding:18px;">
+            <strong style="display:block; color:var(--champagne); font-size:0.92rem; margin-bottom:6px;">👑 Kurucu &amp; Yönetici Yetkisi</strong>
+            <small style="display:block; color:rgba(250,246,240,0.78); font-size:0.82rem; line-height:1.5;">
+              Kurucu yönetici hesabınızla giriş yaptığınızda genel ziyaretçilere gizli olan <strong>Yönetim Merkezi</strong> otomatik olarak açılır ve üst barda <strong>Kurucu &amp; Yönetici</strong> kimliğiniz görünür.
+            </small>
+          </div>
+        </aside>
+      </div>
+    </div>
+  </section>
+{% endblock %}
