@@ -1,0 +1,109 @@
+{% extends "base.html" %}
+{% block title %}{{ category.title }} | AhmOrganizasyon{% endblock %}
+
+{% block content %}
+  <div class="page-banner">
+    <div class="container">
+      <div class="breadcrumb">
+        <a href="/">Ana Sayfa</a> <span>›</span>
+        <a href="/kategoriler">Etkinlik Alanları</a> <span>›</span>
+        <span>{{ category.title }}</span>
+      </div>
+      <div style="display:flex; justify-content:space-between; align-items:flex-end; flex-wrap:wrap; gap:24px;">
+        <div>
+          <span class="eyebrow on-dark" style="margin-bottom:10px;"><span class="dot"></span> {{ category.badge_text }}</span>
+          <h1 class="section-title">{{ category.title }}</h1>
+          <p style="color:rgba(250,246,240,0.82); max-width:650px; margin-top:10px; font-size:1.05rem;">
+            {{ category.description }}
+          </p>
+        </div>
+        <a href="/planla?kategori={{ category.slug }}" class="btn btn-champagne">Bu Kategoride Etkinlik Planla →</a>
+      </div>
+    </div>
+  </div>
+
+  <!-- Sub-Event Interactive Selector Buttons -->
+  <section style="background:var(--off-white); padding-top:54px; padding-bottom:68px;">
+    <div class="container">
+      <div class="spotlight-hero-card" style="margin-bottom:44px;">
+        <div class="spotlight-img-box">
+          <img src="{{ category.image_url }}" alt="{{ category.title }}" />
+        </div>
+        <div class="spotlight-info">
+          <span class="topic-group-label">Bu Bölümde Düzenlediğimiz Alt Etkinlik Türleri</span>
+          <h3>{{ category.short_tagline }}</h3>
+          <p>Alt etkinlik butonlarından birini seçerek hemen o konsepte uygun planlama sayfasına geçebilirsiniz:</p>
+          <div class="topic-btn-row" style="margin-bottom:20px;">
+            {% for ex in category.examples %}
+            <a href="/planla?kategori={{ category.slug }}&amp;baslik={{ ex|urlencode }}" class="btn btn-outline btn-sm">
+              ✦ {{ ex }} Planla
+            </a>
+            {% endfor %}
+          </div>
+          <div>
+            <a href="/paketler?kategori={{ category.slug }}" class="btn btn-dark btn-sm">Katalogda Karşılaştır</a>
+          </div>
+        </div>
+      </div>
+
+      <div class="section-head" style="margin-bottom:28px;">
+        <div>
+          <div class="eyebrow"><span class="dot"></span> {{ category.title }} Paketleri</div>
+          <h2 class="section-title" style="color:var(--burgundy-dark); font-size:2rem;">Hazır Konsept Paketleri ({{ packages|length }})</h2>
+        </div>
+      </div>
+
+      <div class="packages-grid">
+        {% for pkg in packages %}
+        <article class="pkg-card" style="box-shadow:var(--shadow-sm); border:1.5px solid var(--border);">
+          <div class="pkg-img">
+            <img src="{{ pkg.image_url }}" alt="{{ pkg.name }}" />
+            <span class="pkg-badge">{{ pkg.badge_text }}</span>
+            <span class="pkg-cap-badge">{{ pkg.min_guests }} – {{ pkg.max_guests }} Kişi</span>
+          </div>
+          <div class="pkg-body">
+            <div>
+              <div class="pkg-cat-label">{{ pkg.category_title }}</div>
+              <h3>{{ pkg.name }}</h3>
+              <div class="pkg-venue">📍 {{ pkg.venue_type }}</div>
+              <p class="pkg-desc">{{ pkg.description }}</p>
+              <div class="pkg-features">
+                {% for feat in pkg.features %}
+                <span class="pkg-feat">✓ {{ feat }}</span>
+                {% endfor %}
+              </div>
+            </div>
+            <div class="pkg-price-row">
+              <div class="pkg-price">
+                <strong>{{ "{:,.0f}".format(pkg.base_price).replace(",", ".") }} ₺</strong>
+                <small>+ {{ pkg.per_guest_price }} ₺ / katılımcı</small>
+              </div>
+              <a href="/planla?kategori={{ category.slug }}&amp;package_id={{ pkg.id }}" class="btn btn-burgundy btn-sm">
+                Paketi Seç →
+              </a>
+            </div>
+          </div>
+        </article>
+        {% endfor %}
+      </div>
+
+      {% if events %}
+      <div style="margin-top:56px;">
+        <div class="eyebrow"><span class="dot"></span> Bu Kategorideki Örnek Aktif Organizasyonlar</div>
+        <div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(300px, 1fr)); gap:18px;">
+          {% for ev in events %}
+          <div style="background:var(--card-white); border:1.5px solid var(--border); border-radius:20px; padding:22px; display:flex; justify-content:space-between; align-items:center; gap:14px;">
+            <div>
+              <span class="code-tag" style="margin-bottom:6px;">{{ ev.event_code }}</span>
+              <h4 style="font-size:1.05rem; color:var(--burgundy-dark); margin-bottom:4px;">{{ ev.title }}</h4>
+              <small style="color:var(--muted); display:block;">📅 {{ ev.event_date }} • 📍 {{ ev.venue_name }} • LCV: {{ ev.rsvp_confirmed }}/{{ ev.guest_capacity }}</small>
+            </div>
+            <a href="/davetiye?kod={{ ev.event_code }}" class="btn btn-outline btn-sm">Davetiyeyi Gör</a>
+          </div>
+          {% endfor %}
+        </div>
+      </div>
+      {% endif %}
+    </div>
+  </section>
+{% endblock %}

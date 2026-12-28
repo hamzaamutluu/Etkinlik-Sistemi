@@ -1,0 +1,17 @@
+/* Hafta 8: AhmOrganizasyon Açık Mod ve Kadife Siyah-Bordo Koyu Mod Tasarım Token'ları */
+:root {
+  --burgundy: #7A152B;
+  --burgundy-dark: #23050D;
+  --off-white: #FAF6F0;
+  --warm-cream: #F2EAE0;
+  --card-white: #FFFDF9;
+  --champagne: #DFC3A0;
+}
+
+html[data-theme="dark"] {
+  --burgundy: #A82342;
+  --burgundy-dark: #F4ECE3;
+  --warm-cream: #1B1115;
+  --card-white: #23151B;
+  --champagne: #E3C7A3;
+}

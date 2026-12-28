@@ -1,0 +1,56 @@
+{% extends "base.html" %}
+{% block title %}Etkinlik Alanları (8 Uzmanlık) | AhmOrganizasyon{% endblock %}
+
+{% block content %}
+  <div class="page-banner">
+    <div class="container">
+      <div class="breadcrumb"><a href="/">Ana Sayfa</a> <span>›</span> <span>Etkinlik Alanları</span></div>
+      <h1 class="section-title" style="max-width:760px;">
+        8 uzmanlık alanı, <span class="serif-italic" style="color:var(--champagne);">48+ farklı etkinlik türü.</span>
+      </h1>
+      <p style="color:rgba(250,246,240,0.8); max-width:620px; margin-top:12px;">
+        Grup butonlarından ilgilendiğiniz alanı seçin veya herhangi bir kategorinin kendi özel detay sayfasına girerek konseptlerini inceleyin.
+      </p>
+    </div>
+  </div>
+
+  <section style="background:var(--off-white); padding-top:56px;">
+    <div class="container">
+      <div class="topic-btn-row" style="margin-bottom:34px;">
+        <button type="button" class="topic-switch-btn active" onclick="filterCategoryPage('all', this)">Tüm Alanlar ({{ categories|length }})</button>
+        <button type="button" class="topic-switch-btn" onclick="filterCategoryPage('featured', this)">★ Düğün, Doğum Günü, Yemek &amp; Mezuniyet</button>
+        <button type="button" class="topic-switch-btn" onclick="filterCategoryPage('pro', this)">Kurumsal, Akademik, Sanat, Spor &amp; Dijital</button>
+      </div>
+
+      <div class="categories-grid" id="allCategoriesGrid">
+        {% for cat in categories %}
+        <article class="category-card" data-group="{{ 'featured' if cat.is_home_featured == 1 else 'pro' }}">
+          <div class="cat-media">
+            <img src="{{ cat.image_url }}" alt="{{ cat.title }}" loading="lazy" />
+            <div class="cat-media-overlay"></div>
+            <span class="cat-top-badge">{{ cat.badge_text }}</span>
+            <div class="cat-media-title">
+              <h3>{{ cat.title }}</h3>
+              <span>{{ cat.short_tagline }}</span>
+            </div>
+          </div>
+          <div class="cat-content">
+            <div>
+              <p class="cat-desc">{{ cat.description }}</p>
+              <div class="sub-tags">
+                {% for ex in cat.examples %}
+                <span class="sub-tag">{{ ex }}</span>
+                {% endfor %}
+              </div>
+            </div>
+            <div class="cat-footer">
+              <span style="font-size:0.8rem; font-weight:800; color:var(--burgundy);">{{ cat.package_count }} Özel Paket</span>
+              <a href="/kategori/{{ cat.slug }}" class="btn btn-burgundy btn-sm">Bölümü Aç →</a>
+            </div>
+          </div>
+        </article>
+        {% endfor %}
+      </div>
+    </div>
+  </section>
+{% endblock %}

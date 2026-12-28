@@ -1,0 +1,2755 @@
+/* Calm, Breathable Multi-Page Design System & Enlarged AHM Logo */
+.navbar {
+  padding: 14px 5%;
+  background: rgba(250, 246, 240, 0.95);
+}
+
+.ahm-svg-badge {
+  width: 78px;
+  height: 78px;
+  border-radius: 18px;
+  overflow: hidden;
+  border: 2px solid rgba(100, 29, 49, 0.28);
+  box-shadow: 0 10px 24px rgba(100, 29, 49, 0.16);
+  flex-shrink: 0;
+  display: block;
+  background: #f7f3ed;
+  transition: transform 0.25s ease;
+}
+
+.brand-logo:hover .ahm-svg-badge {
+  transform: scale(1.03);
+}
+
+.ahm-svg-badge svg {
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+
+.brand-text {
+  font-size: 1.48rem;
+  font-weight: 800;
+  letter-spacing: -0.03em;
+}
+
+.nav-tabs {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  list-style: none;
+  flex-wrap: nowrap;
+}
+
+.nav-tabs a {
+  text-decoration: none;
+  color: var(--ink);
+  font-weight: 700;
+  font-size: 0.92rem;
+  padding: 10px 18px;
+  border-radius: var(--radius-pill);
+  transition: all 0.2s ease;
+  white-space: nowrap;
+}
+
+.nav-tabs a:hover {
+  background: rgba(122, 21, 43, 0.07);
+  color: var(--burgundy);
+}
+
+.nav-tabs a.active {
+  background: var(--burgundy);
+  color: var(--off-white);
+  box-shadow: 0 6px 16px rgba(122, 21, 43, 0.22);
+}
+
+@media (max-width: 1180px) {
+  .nav-inner {
+    flex-wrap: wrap;
+    row-gap: 12px;
+  }
+  .nav-tabs {
+    order: 3;
+    width: 100%;
+    overflow-x: auto;
+    padding-top: 10px;
+    border-top: 1px solid var(--border);
+    scrollbar-width: none;
+  }
+  .nav-tabs::-webkit-scrollbar {
+    display: none;
+  }
+}
+
+/* Page Banner — Clean & Calm */
+.page-banner {
+  background: linear-gradient(135deg, #641d31 0%, #260710 100%);
+  color: var(--off-white);
+  padding: 48px 5% 52px;
+  position: relative;
+  overflow: hidden;
+}
+
+.breadcrumb {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 0.82rem;
+  font-weight: 600;
+  color: var(--champagne);
+  margin-bottom: 10px;
+}
+
+.breadcrumb a {
+  color: rgba(250, 246, 240, 0.78);
+  text-decoration: none;
+}
+
+/* Clean Category Pill Selector */
+.clean-pill-bar {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-bottom: 32px;
+}
+
+.topic-switch-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 12px 20px;
+  border-radius: var(--radius-pill);
+  border: 1.5px solid var(--border-strong);
+  background: var(--card-white);
+  color: var(--burgundy-dark);
+  font-family: inherit;
+  font-weight: 700;
+  font-size: 0.9rem;
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+
+.topic-switch-btn:hover {
+  border-color: var(--burgundy);
+  color: var(--burgundy);
+}
+
+.topic-switch-btn.active {
+  background: var(--burgundy);
+  color: var(--off-white);
+  border-color: var(--burgundy);
+  box-shadow: 0 8px 20px rgba(122, 21, 43, 0.22);
+}
+
+.topic-panel {
+  display: none;
+  animation: calmFade 0.28s ease forwards;
+}
+
+.topic-panel.active {
+  display: block;
+}
+
+@keyframes calmFade {
+  from { opacity: 0; transform: translateY(8px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+/* Calm Summary Banner inside Home Showcase */
+.calm-category-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 20px;
+  background: var(--card-white);
+  border: 1px solid var(--border);
+  border-radius: 22px;
+  padding: 26px 30px;
+  margin-bottom: 26px;
+  box-shadow: var(--shadow-sm);
+}
+
+.calm-category-header h3 {
+  font-size: 1.55rem;
+  font-weight: 800;
+  color: var(--burgundy-dark);
+  margin-bottom: 4px;
+}
+
+.calm-category-header p {
+  color: var(--muted);
+  font-size: 0.95rem;
+  max-width: 680px;
+}
+
+/* Spacious, Easy-to-Read Package Cards */
+.calm-pkg-card {
+  background: var(--card-white);
+  border-radius: 22px;
+  border: 1px solid var(--border);
+  box-shadow: var(--shadow-sm);
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  transition: transform 0.25s ease, box-shadow 0.25s ease;
+}
+
+.calm-pkg-card:hover {
+  transform: translateY(-4px);
+  box-shadow: var(--shadow-md);
+}
+
+.calm-pkg-img {
+  height: 210px;
+  position: relative;
+  overflow: hidden;
+}
+
+.calm-pkg-img img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.calm-pkg-body {
+  padding: 24px;
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+}
+
+.calm-pkg-meta {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  font-size: 0.8rem;
+  font-weight: 700;
+  color: var(--burgundy);
+  margin-bottom: 8px;
+}
+
+.calm-pkg-body h4 {
+  font-size: 1.2rem;
+  font-weight: 800;
+  color: var(--burgundy-dark);
+  margin-bottom: 8px;
+  line-height: 1.28;
+}
+
+.calm-pkg-body p {
+  font-size: 0.9rem;
+  color: var(--muted);
+  margin-bottom: 16px;
+}
+
+.calm-bullets {
+  list-style: none;
+  display: grid;
+  gap: 6px;
+  margin-bottom: 20px;
+  font-size: 0.85rem;
+  color: var(--ink);
+  font-weight: 600;
+}
+
+.calm-bullets li::before {
+  content: '✓ ';
+  color: var(--burgundy);
+  font-weight: 800;
+}
+
+/* --- EASY GUEST, TABLE & PRICE CALCULATOR (/planla) --- */
+.calc-step-box {
+  background: var(--card-white);
+  border: 1px solid var(--border);
+  border-radius: 24px;
+  padding: 28px 30px;
+  margin-bottom: 24px;
+  box-shadow: var(--shadow-sm);
+}
+
+.calc-step-title {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  font-size: 1.18rem;
+  font-weight: 800;
+  color: var(--burgundy-dark);
+  margin-bottom: 18px;
+}
+
+.calc-step-num {
+  width: 34px;
+  height: 34px;
+  border-radius: 10px;
+  background: var(--burgundy);
+  color: var(--off-white);
+  display: grid;
+  place-items: center;
+  font-size: 0.9rem;
+  font-weight: 800;
+}
+
+.pkg-select-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+  gap: 14px;
+}
+
+.pkg-choice-card {
+  border: 2px solid var(--border);
+  background: var(--off-white);
+  border-radius: 18px;
+  padding: 16px;
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+
+.pkg-choice-card:hover {
+  border-color: rgba(122, 21, 43, 0.4);
+}
+
+.pkg-choice-card.selected {
+  border-color: var(--burgundy);
+  background: #FDF4F6;
+  box-shadow: 0 8px 20px rgba(122, 21, 43, 0.10);
+}
+
+.pkg-choice-card strong {
+  display: block;
+  font-size: 0.98rem;
+  color: var(--burgundy-dark);
+  margin-bottom: 4px;
+}
+
+.pkg-choice-card span {
+  display: block;
+  font-size: 0.82rem;
+  color: var(--muted);
+  margin-bottom: 8px;
+}
+
+.pkg-choice-card .p-tag {
+  font-size: 0.9rem;
+  font-weight: 800;
+  color: var(--burgundy);
+}
+
+/* Guest Stepper Controls */
+.guest-stepper-bar {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 14px;
+  background: var(--off-white);
+  border: 1.5px solid var(--border);
+  border-radius: 20px;
+  padding: 18px;
+  margin-bottom: 16px;
+  flex-wrap: wrap;
+}
+
+.step-adj-btn {
+  padding: 10px 18px;
+  border-radius: 12px;
+  border: 1.5px solid var(--border-strong);
+  background: var(--card-white);
+  color: var(--burgundy-dark);
+  font-family: inherit;
+  font-weight: 800;
+  font-size: 0.95rem;
+  cursor: pointer;
+  transition: all 0.15s;
+}
+
+.step-adj-btn:hover {
+  background: var(--burgundy);
+  color: var(--off-white);
+  border-color: var(--burgundy);
+}
+
+.guest-big-input-wrap {
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+}
+
+.guest-big-input {
+  width: 115px;
+  text-align: center;
+  font-size: 1.85rem;
+  font-weight: 800;
+  color: var(--burgundy);
+  background: var(--card-white);
+  border: 2px solid var(--burgundy);
+  border-radius: 14px;
+  padding: 6px 10px;
+  font-family: inherit;
+}
+
+.preset-guest-pills {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  justify-content: center;
+  margin-bottom: 20px;
+}
+
+.preset-pill {
+  padding: 7px 14px;
+  border-radius: var(--radius-pill);
+  border: 1px solid var(--border-strong);
+  background: var(--card-white);
+  font-family: inherit;
+  font-size: 0.82rem;
+  font-weight: 700;
+  color: var(--ink);
+  cursor: pointer;
+}
+
+.preset-pill:hover, .preset-pill.active {
+  background: var(--burgundy-dark);
+  color: var(--off-white);
+}
+
+.smart-metrics-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 14px;
+  margin-top: 18px;
+}
+
+.metric-tile {
+  background: var(--off-white);
+  border: 1px solid var(--border);
+  border-radius: 16px;
+  padding: 16px;
+  text-align: center;
+}
+
+.metric-tile small {
+  display: block;
+  font-size: 0.76rem;
+  font-weight: 700;
+  color: var(--muted);
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  margin-bottom: 4px;
+}
+
+.metric-tile strong {
+  font-size: 1.25rem;
+  font-weight: 800;
+  color: var(--burgundy-dark);
+}
+
+/* --- DIGITAL INVITATION STUDIO WITH HEART (♥) (/davetiye) --- */
+.inv-studio-grid {
+  display: grid;
+  grid-template-columns: 0.95fr 1.05fr;
+  gap: 36px;
+  align-items: start;
+}
+
+.inv-preview-stage {
+  position: sticky;
+  top: 112px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+
+.digital-inv-card {
+  width: 100%;
+  max-width: 520px;
+  min-height: 620px;
+  border-radius: 26px;
+  padding: 36px 32px;
+  position: relative;
+  box-shadow: 0 28px 65px rgba(35, 5, 13, 0.18);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: space-between;
+  text-align: center;
+  transition: all 0.3s ease;
+}
+
+/* Card Themes */
+.digital-inv-card.theme-ivory {
+  background: linear-gradient(180deg, #FFFDF9 0%, #F7F1E8 100%);
+  color: #2B0812;
+  border: 2px solid #DFC3A0;
+}
+
+.digital-inv-card.theme-burgundy {
+  background: linear-gradient(160deg, #641d31 0%, #2A0610 100%);
+  color: #FAF6F0;
+  border: 2px solid #DFC3A0;
+}
+
+.digital-inv-card.theme-champagne {
+  background: linear-gradient(160deg, #F6EBDC 0%, #E7D2B5 100%);
+  color: #2B0812;
+  border: 2px solid #641d31;
+}
+
+.digital-inv-inner-frame {
+  position: absolute;
+  inset: 14px;
+  border-radius: 18px;
+  border: 1px solid rgba(201, 170, 122, 0.55);
+  pointer-events: none;
+}
+
+.inv-crest-top {
+  width: 64px;
+  height: 64px;
+  border-radius: 50%;
+  overflow: hidden;
+  border: 1.5px solid #c9aa7a;
+  box-shadow: 0 6px 16px rgba(0, 0, 0, 0.12);
+}
+
+.inv-eyebrow-text {
+  font-size: 0.75rem;
+  font-weight: 800;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  opacity: 0.78;
+  margin-top: 12px;
+}
+
+.inv-couple-names {
+  font-family: 'Playfair Display', 'Georgia', serif;
+  font-size: clamp(2rem, 3.2vw, 2.75rem);
+  font-weight: 600;
+  line-height: 1.2;
+  margin: 18px 0 12px;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 14px;
+}
+
+.inv-heart-badge {
+  display: inline-grid;
+  place-items: center;
+  width: 52px;
+  height: 52px;
+  border-radius: 50%;
+  background: rgba(122, 21, 43, 0.10);
+  border: 1.5px solid #c9aa7a;
+  color: #9E1B3B;
+  font-size: 1.65rem;
+  animation: gentleHeartPulse 2.2s infinite ease-in-out;
+}
+
+.theme-burgundy .inv-heart-badge {
+  background: rgba(250, 246, 240, 0.14);
+  color: #F5B8C6;
+}
+
+@keyframes gentleHeartPulse {
+  0%, 100% { transform: scale(1); }
+  50% { transform: scale(1.10); }
+}
+
+.inv-message-body {
+  font-size: 0.96rem;
+  max-width: 390px;
+  opacity: 0.88;
+  line-height: 1.6;
+  margin-bottom: 18px;
+}
+
+.inv-date-pill {
+  padding: 12px 26px;
+  border-radius: 16px;
+  background: rgba(122, 21, 43, 0.08);
+  border: 1px solid rgba(201, 170, 122, 0.55);
+  font-weight: 800;
+  font-size: 1.02rem;
+  margin-bottom: 12px;
+}
+
+.theme-burgundy .inv-date-pill {
+  background: rgba(250, 246, 240, 0.12);
+}
+
+.inv-venue-line {
+  font-size: 0.92rem;
+  font-weight: 700;
+  opacity: 0.92;
+}
+
+@media (max-width: 980px) {
+  .inv-studio-grid, .smart-metrics-grid, .auth-layout-grid {
+    grid-template-columns: 1fr;
+  }
+  .inv-preview-stage {
+    position: static;
+  }
+}
+
+/* ======================== AUTH, ACCOUNT & ADMIN BADGE STYLES ======================== */
+.field input[type="password"] {
+  width: 100%;
+  padding: 12px 15px;
+  border-radius: 13px;
+  border: 1.5px solid var(--border-strong);
+  background: var(--off-white);
+  font-family: inherit;
+  font-size: 0.92rem;
+  font-weight: 600;
+  color: var(--ink);
+  outline: none;
+  transition: border-color 0.2s, background 0.2s;
+}
+
+.field input[type="password"]:focus {
+  border-color: var(--burgundy);
+  background: #FFFFFF;
+}
+
+.nav-user-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  padding: 6px 15px 6px 10px;
+  border-radius: var(--radius-pill);
+  background: var(--card-white);
+  border: 1.5px solid var(--border-strong);
+  text-decoration: none;
+  color: var(--burgundy-dark);
+  transition: transform 0.2s ease, box-shadow 0.2s ease;
+}
+
+.nav-user-pill:hover {
+  transform: translateY(-1px);
+  box-shadow: var(--shadow-sm);
+}
+
+.nav-user-pill.is-admin {
+  background: linear-gradient(135deg, #2B0610 0%, #5E1224 100%);
+  border: 1.5px solid var(--champagne);
+  color: var(--off-white);
+  box-shadow: 0 8px 20px rgba(35, 5, 13, 0.22);
+}
+
+.nav-user-pill .admin-crown {
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  background: rgba(122, 21, 43, 0.1);
+  display: grid;
+  place-items: center;
+  font-size: 0.98rem;
+}
+
+.nav-user-pill.is-admin .admin-crown {
+  background: rgba(223, 195, 160, 0.2);
+  border: 1px solid rgba(223, 195, 160, 0.55);
+}
+
+.user-info-stack {
+  display: flex;
+  flex-direction: column;
+  line-height: 1.12;
+}
+
+.user-info-stack small {
+  font-size: 0.63rem;
+  font-weight: 800;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+
+.nav-user-pill.is-admin .user-info-stack small {
+  color: var(--champagne);
+}
+
+.user-info-stack strong {
+  font-size: 0.88rem;
+  font-weight: 800;
+  white-space: nowrap;
+}
+
+.admin-hero-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 7px 16px;
+  border-radius: var(--radius-pill);
+  background: rgba(223, 195, 160, 0.18);
+  border: 1px solid var(--champagne);
+  color: var(--champagne);
+  font-size: 0.76rem;
+  font-weight: 800;
+  letter-spacing: 0.08em;
+  margin-bottom: 12px;
+}
+
+.admin-session-banner {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 16px;
+  padding: 18px 24px;
+  border-radius: 20px;
+  background: linear-gradient(135deg, #2A0610 0%, #5B1123 100%);
+  border: 1.5px solid var(--champagne);
+  box-shadow: var(--shadow-md);
+  margin-bottom: 26px;
+}
+
+.admin-banner-icon {
+  width: 44px;
+  height: 44px;
+  border-radius: 14px;
+  background: rgba(223, 195, 160, 0.18);
+  border: 1px solid rgba(223, 195, 160, 0.5);
+  display: grid;
+  place-items: center;
+  font-size: 1.3rem;
+}
+
+.admin-role-tag {
+  padding: 3px 10px;
+  border-radius: var(--radius-pill);
+  background: var(--champagne);
+  color: var(--burgundy-dark);
+  font-size: 0.68rem;
+  font-weight: 800;
+  letter-spacing: 0.08em;
+}
+
+.guest-session-banner {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 14px;
+  padding: 15px 22px;
+  border-radius: 18px;
+  background: var(--card-white);
+  border: 1.5px solid var(--border);
+  margin-bottom: 24px;
+}
+
+.auth-layout-grid {
+  display: grid;
+  grid-template-columns: 1.08fr 0.92fr;
+  gap: 34px;
+  align-items: start;
+}
+
+.auth-tab-switcher {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+  padding: 6px;
+  background: var(--off-white);
+  border: 1px solid var(--border);
+  border-radius: 16px;
+  margin-bottom: 24px;
+}
+
+.auth-tab-btn {
+  padding: 12px 18px;
+  border: none;
+  border-radius: 12px;
+  background: transparent;
+  font-family: inherit;
+  font-size: 0.94rem;
+  font-weight: 800;
+  color: var(--muted);
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+
+.auth-tab-btn.active {
+  background: var(--burgundy);
+  color: var(--off-white);
+  box-shadow: 0 8px 18px rgba(122, 21, 43, 0.22);
+}
+
+.auth-panel {
+  display: none;
+  animation: calmFade 0.24s ease forwards;
+}
+
+.auth-panel.active {
+  display: block;
+}
+
+.auth-alert {
+  padding: 12px 16px;
+  border-radius: 13px;
+  font-size: 0.88rem;
+  font-weight: 700;
+  margin-bottom: 18px;
+  background: #FDECEE;
+  color: #8B152D;
+  border: 1px solid rgba(139, 21, 45, 0.25);
+}
+
+.auth-feature-item {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  padding: 13px 15px;
+  border-radius: 15px;
+  background: rgba(250, 246, 240, 0.07);
+  border: 1px solid rgba(250, 246, 240, 0.12);
+}
+
+.auth-feature-item > span {
+  width: 34px;
+  height: 34px;
+  border-radius: 10px;
+  background: rgba(223, 195, 160, 0.18);
+  color: var(--champagne);
+  display: grid;
+  place-items: center;
+  flex-shrink: 0;
+  font-size: 1.05rem;
+}
+
+.auth-feature-item strong {
+  display: block;
+  font-size: 0.92rem;
+  color: var(--off-white);
+  margin-bottom: 2px;
+}
+
+.auth-feature-item small {
+  display: block;
+  font-size: 0.8rem;
+  color: rgba(250, 246, 240, 0.74);
+  line-height: 1.45;
+}
+
+/* ======================== HOVER-ANIMATED ENVELOPE DIGITAL WEDDING INVITATION ======================== */
+/* Make existing lookup envelope also open on mouse hover! */
+.css-envelope:hover .env-letter {
+  transform: translateY(-82px);
+}
+.css-envelope:hover .env-flap {
+  transform: rotateX(180deg);
+  z-index: 1;
+}
+.css-envelope:hover .env-seal {
+  opacity: 0;
+  transform: translate(-50%, -50%) scale(0.5);
+}
+
+.wedding-studio-section {
+  background:
+    radial-gradient(circle at 15% 20%, rgba(122, 21, 43, 0.07), transparent 42%),
+    radial-gradient(circle at 85% 80%, rgba(201, 170, 122, 0.16), transparent 45%),
+    var(--off-white);
+  border-top: 1px solid var(--border);
+  padding: 76px 5% 88px;
+}
+
+.wedding-envelope-scene {
+  position: relative;
+  width: 100%;
+  max-width: 470px;
+  margin: 0 auto;
+  padding-top: 252px;
+  padding-bottom: 52px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  cursor: pointer;
+  perspective: 1200px;
+}
+
+/* Floating Luxury Prompt while Envelope is Closed */
+.envelope-stage-backdrop {
+  position: absolute;
+  top: 12px;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 92%;
+  max-width: 410px;
+  height: 224px;
+  border-radius: 24px;
+  background: linear-gradient(155deg, rgba(255, 253, 249, 0.92), rgba(245, 232, 215, 0.65));
+  border: 1.5px dashed rgba(122, 21, 43, 0.24);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  padding: 20px 24px;
+  transition: opacity 0.45s ease, transform 0.45s ease;
+  pointer-events: none;
+}
+
+.envelope-stage-backdrop .prompt-crest {
+  width: 54px;
+  height: 54px;
+  border-radius: 50%;
+  border: 1.5px solid #c9aa7a;
+  margin-bottom: 10px;
+  box-shadow: 0 8px 18px rgba(100, 29, 49, 0.14);
+}
+
+.envelope-stage-backdrop strong {
+  font-family: 'Playfair Display', Georgia, serif;
+  font-size: 1.18rem;
+  color: var(--burgundy-dark);
+  margin-bottom: 6px;
+}
+
+.envelope-stage-backdrop span {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 14px;
+  border-radius: var(--radius-pill);
+  background: var(--burgundy);
+  color: var(--off-white);
+  font-size: 0.78rem;
+  font-weight: 800;
+  box-shadow: 0 8px 18px rgba(122, 21, 43, 0.22);
+}
+
+.wedding-envelope-scene:hover .envelope-stage-backdrop,
+.wedding-envelope-scene.is-editing .envelope-stage-backdrop,
+.wedding-envelope-scene.pinned-open .envelope-stage-backdrop {
+  opacity: 0;
+  transform: translateX(-50%) translateY(-14px) scale(0.96);
+}
+
+/* 3D Burgundy Velvet & Champagne Gold Envelope */
+.lux-envelope {
+  position: relative;
+  width: 100%;
+  max-width: 440px;
+  height: 225px;
+  border-radius: 18px;
+  box-shadow: 0 26px 56px rgba(35, 5, 13, 0.28);
+  transition: transform 0.65s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.wedding-envelope-scene:hover .lux-envelope,
+.wedding-envelope-scene.is-editing .lux-envelope,
+.wedding-envelope-scene.pinned-open .lux-envelope {
+  transform: translateY(44px);
+}
+
+.lux-env-back {
+  position: absolute;
+  inset: 0;
+  border-radius: 18px;
+  background: linear-gradient(180deg, #3E0815 0%, #24040C 100%);
+  border: 1.5px solid rgba(223, 195, 160, 0.5);
+  z-index: 1;
+}
+
+/* Tall Clipping Slot so Card Hides Inside at Bottom but Rises Freely Above Top */
+.lux-letter-slot {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 8px;
+  height: 550px;
+  overflow: hidden;
+  border-radius: 0 0 16px 16px;
+  z-index: 2;
+}
+
+/* The Visual Digital Wedding Invitation Card Inside the Envelope */
+.lux-wedding-card {
+  position: absolute;
+  left: 16px;
+  right: 16px;
+  bottom: 0;
+  height: 378px;
+  border-radius: 22px;
+  padding: 16px 20px 24px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: flex-start;
+  text-align: center;
+  box-shadow: 0 18px 42px rgba(21, 2, 7, 0.24);
+  transform: translateY(182px) scale(0.97);
+  transition:
+    transform 0.72s cubic-bezier(0.22, 1, 0.36, 1),
+    background 0.3s ease,
+    color 0.3s ease,
+    border-color 0.3s ease;
+}
+
+.wedding-envelope-scene:hover .lux-wedding-card,
+.wedding-envelope-scene.is-editing .lux-wedding-card,
+.wedding-envelope-scene.pinned-open .lux-wedding-card {
+  transform: translateY(-136px) scale(1);
+}
+
+.lux-wedding-card.theme-ivory {
+  background: linear-gradient(180deg, #FFFDF9 0%, #F7EFE4 100%);
+  color: #2B0812;
+  border: 2px solid #DFC3A0;
+}
+
+.lux-wedding-card.theme-burgundy {
+  background: linear-gradient(160deg, #681B30 0%, #29050F 100%);
+  color: #FAF6F0;
+  border: 2px solid #DFC3A0;
+}
+
+.lux-wedding-card.theme-champagne {
+  background: linear-gradient(160deg, #F8EFE1 0%, #E7D0B0 100%);
+  color: #2B0812;
+  border: 2px solid #641d31;
+}
+
+.lux-wedding-card .digital-inv-inner-frame {
+  inset: 9px;
+  border-radius: 15px;
+}
+
+/* Visual Photo Header Inside the Wedding Card */
+.wed-card-visual {
+  position: relative;
+  width: 100%;
+  height: 86px;
+  border-radius: 14px;
+  overflow: hidden;
+  border: 1px solid rgba(201, 170, 122, 0.65);
+  margin-bottom: 18px;
+  flex-shrink: 0;
+  background: #3d0c19;
+}
+
+.wed-card-visual img.wed-banner-photo {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  filter: brightness(0.88) contrast(1.04);
+  transition: transform 0.6s ease;
+}
+
+.wedding-envelope-scene:hover .wed-card-visual img.wed-banner-photo {
+  transform: scale(1.06);
+}
+
+.wed-card-visual::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(180deg, rgba(35,5,13,0.08) 0%, rgba(35,5,13,0.52) 100%);
+}
+
+.wed-card-visual.is-minimal {
+  height: 52px;
+  background: transparent;
+  border: none;
+  margin-bottom: 6px;
+}
+
+.wed-card-visual.is-minimal img.wed-banner-photo,
+.wed-card-visual.is-minimal::after {
+  display: none;
+}
+
+.wed-floating-crest {
+  position: absolute;
+  left: 50%;
+  top: 72px;
+  transform: translateX(-50%);
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  border: 2px solid #DFC3A0;
+  background: #f7f3ed;
+  box-shadow: 0 6px 14px rgba(0, 0, 0, 0.18);
+  z-index: 4;
+  overflow: hidden;
+}
+
+.lux-wedding-card.minimal-mode .wed-floating-crest {
+  top: 16px;
+  width: 50px;
+  height: 50px;
+}
+
+.wed-floating-crest img {
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+
+.wed-eyebrow {
+  font-size: 0.65rem;
+  font-weight: 800;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  opacity: 0.8;
+  margin-top: 4px;
+  margin-bottom: 6px;
+}
+
+.wed-couple-row {
+  font-family: 'Playfair Display', Georgia, serif;
+  font-size: clamp(1.55rem, 2.4vw, 2rem);
+  font-weight: 700;
+  line-height: 1.15;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-bottom: 8px;
+}
+
+.wed-couple-row .inv-heart-badge {
+  width: 38px;
+  height: 38px;
+  font-size: 1.2rem;
+}
+
+.wed-msg-line {
+  font-size: 0.82rem;
+  line-height: 1.48;
+  max-width: 320px;
+  opacity: 0.9;
+  margin-bottom: 10px;
+  word-wrap: break-word;
+}
+
+.wed-date-badge {
+  padding: 7px 18px;
+  border-radius: 999px;
+  background: rgba(122, 21, 43, 0.09);
+  border: 1px solid rgba(201, 170, 122, 0.65);
+  font-size: 0.82rem;
+  font-weight: 800;
+  margin-bottom: 6px;
+}
+
+.theme-burgundy .wed-date-badge {
+  background: rgba(250, 246, 240, 0.14);
+}
+
+.wed-venue-text {
+  font-size: 0.77rem;
+  font-weight: 700;
+  opacity: 0.92;
+}
+
+/* Front Pocket, Top Flap & Gold Wax Seal of the Luxury Envelope */
+.lux-env-pocket {
+  position: absolute;
+  inset: 0;
+  border-radius: 18px;
+  background: linear-gradient(165deg, #7A152B 0%, #520C1C 55%, #370611 100%);
+  clip-path: polygon(0 20%, 50% 58%, 100% 20%, 100% 100%, 0 100%);
+  border-bottom: 2px solid rgba(223, 195, 160, 0.55);
+  z-index: 3;
+  pointer-events: none;
+}
+
+.lux-env-pocket-trim {
+  position: absolute;
+  left: 22px;
+  right: 22px;
+  bottom: 16px;
+  text-align: center;
+  font-size: 0.68rem;
+  font-weight: 800;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  color: rgba(223, 195, 160, 0.78);
+  z-index: 4;
+  pointer-events: none;
+}
+
+.lux-env-flap {
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 132px;
+  border-radius: 18px 18px 0 0;
+  background: linear-gradient(180deg, #961D38 0%, #6A1125 100%);
+  clip-path: polygon(0 0, 100% 0, 50% 100%);
+  transform-origin: top center;
+  transition: transform 0.58s cubic-bezier(0.4, 0, 0.2, 1), z-index 0.25s;
+  z-index: 5;
+  pointer-events: none;
+}
+
+.wedding-envelope-scene:hover .lux-env-flap,
+.wedding-envelope-scene.is-editing .lux-env-flap,
+.wedding-envelope-scene.pinned-open .lux-env-flap {
+  transform: rotateX(180deg);
+  z-index: 1;
+}
+
+.lux-env-seal {
+  position: absolute;
+  top: 108px;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  width: 56px;
+  height: 56px;
+  border-radius: 50%;
+  background: radial-gradient(circle at 32% 32%, #EBCDAA 0%, #B78C56 72%, #7D592B 100%);
+  border: 2px solid #FFF3E2;
+  color: #3D0815;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  font-family: 'Playfair Display', Georgia, serif;
+  font-weight: 800;
+  font-size: 0.78rem;
+  line-height: 1;
+  box-shadow: 0 8px 20px rgba(0, 0, 0, 0.36);
+  z-index: 6;
+  transition: opacity 0.32s ease, transform 0.36s ease;
+  pointer-events: none;
+}
+
+.lux-env-seal span {
+  font-size: 0.92rem;
+  color: #7A152B;
+  margin-bottom: 1px;
+}
+
+.wedding-envelope-scene:hover .lux-env-seal,
+.wedding-envelope-scene.is-editing .lux-env-seal,
+.wedding-envelope-scene.pinned-open .lux-env-seal {
+  opacity: 0;
+  transform: translate(-50%, -50%) scale(0.45);
+}
+
+/* Theme & Visual Concept Selector Pills */
+.concept-choice-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.concept-pill-btn {
+  padding: 8px 14px;
+  border-radius: 12px;
+  border: 1.5px solid var(--border-strong);
+  background: var(--off-white);
+  color: var(--burgundy-dark);
+  font-family: inherit;
+  font-size: 0.82rem;
+  font-weight: 700;
+  cursor: pointer;
+  transition: all 0.18s ease;
+}
+
+.concept-pill-btn:hover {
+  border-color: var(--burgundy);
+}
+
+.concept-pill-btn.active {
+  background: var(--burgundy);
+  color: var(--off-white);
+  border-color: var(--burgundy);
+}
+
+/* ======================== PERSONAL ACCOUNT HUB, ORDERS & VIP QR TICKETS ======================== */
+.account-hub-section {
+  background: var(--off-white);
+}
+
+.account-kpi-grid {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 16px;
+  margin-bottom: 26px;
+}
+
+.clickable-stat {
+  cursor: pointer;
+  transition: transform 0.2s ease, border-color 0.2s ease;
+}
+
+.clickable-stat:hover {
+  transform: translateY(-3px);
+  border-color: var(--burgundy);
+}
+
+.account-nav-bar {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  padding-bottom: 20px;
+  margin-bottom: 26px;
+  border-bottom: 1px solid var(--border);
+}
+
+.personal-cards-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(340px, 1fr));
+  gap: 22px;
+}
+
+.personal-order-card {
+  background: var(--card-white);
+  border: 1.5px solid var(--border);
+  border-radius: 22px;
+  padding: 24px;
+  box-shadow: var(--shadow-sm);
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  transition: transform 0.22s ease, border-color 0.22s ease;
+}
+
+.personal-order-card:hover {
+  transform: translateY(-3px);
+  border-color: rgba(122, 21, 43, 0.36);
+}
+
+.personal-order-card.is-cancelled,
+.vip-ticket-card.is-cancelled {
+  opacity: 0.72;
+}
+
+.order-card-top {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+  margin-bottom: 12px;
+}
+
+.order-card-title {
+  font-size: 1.24rem;
+  font-weight: 800;
+  color: var(--burgundy-dark);
+  margin-bottom: 4px;
+  line-height: 1.25;
+}
+
+.order-card-sub {
+  font-size: 0.85rem;
+  color: var(--muted);
+  margin-bottom: 14px;
+}
+
+.order-meta-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+  padding: 13px 15px;
+  border-radius: 15px;
+  background: var(--off-white);
+  border: 1px solid var(--border);
+  margin-bottom: 14px;
+}
+
+.order-meta-grid small {
+  display: block;
+  font-size: 0.7rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  color: var(--muted);
+}
+
+.order-meta-grid strong {
+  font-size: 0.86rem;
+  color: var(--ink);
+}
+
+.order-notes-box {
+  font-size: 0.84rem;
+  color: var(--muted);
+  background: var(--warm-cream);
+  padding: 10px 14px;
+  border-radius: 12px;
+  margin-bottom: 14px;
+}
+
+.order-card-actions {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+  padding-top: 12px;
+  border-top: 1px solid var(--border);
+}
+
+.st-iptal {
+  background: #FDE8EC;
+  color: #9F1239;
+}
+
+.form-grid-3 {
+  display: grid;
+  grid-template-columns: 1.1fr 0.7fr 1.2fr;
+  gap: 16px;
+}
+
+/* Luxury Perforated VIP Digital QR Ticket Card */
+.tickets-list-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(390px, 1fr));
+  gap: 22px;
+}
+
+.vip-ticket-card {
+  display: grid;
+  grid-template-columns: 1fr 132px;
+  background: var(--card-white);
+  border: 1.5px solid rgba(201, 170, 122, 0.65);
+  border-radius: 22px;
+  overflow: hidden;
+  box-shadow: var(--shadow-md);
+}
+
+.vip-ticket-main {
+  padding: 22px 24px;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+}
+
+.vip-ticket-tier {
+  display: inline-block;
+  padding: 4px 11px;
+  border-radius: var(--radius-pill);
+  background: linear-gradient(135deg, #641d31, #360815);
+  color: var(--champagne);
+  font-size: 0.73rem;
+  font-weight: 800;
+  letter-spacing: 0.04em;
+}
+
+.vip-ticket-main h4 {
+  font-size: 1.18rem;
+  font-weight: 800;
+  color: var(--burgundy-dark);
+  margin-bottom: 4px;
+}
+
+.vip-ticket-meta {
+  font-size: 0.84rem;
+  color: var(--muted);
+  margin-bottom: 12px;
+}
+
+.vip-ticket-details {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  font-size: 0.84rem;
+  color: var(--ink);
+  margin-bottom: 6px;
+}
+
+.vip-ticket-note {
+  display: block;
+  font-size: 0.8rem;
+  color: var(--muted);
+}
+
+.vip-ticket-stub {
+  background: linear-gradient(165deg, #4E0D1E 0%, #24040C 100%);
+  border-left: 2px dashed rgba(223, 195, 160, 0.55);
+  padding: 18px 12px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  text-align: center;
+  color: var(--off-white);
+}
+
+.qr-mini-box {
+  padding: 5px;
+  border-radius: 11px;
+  background: #FFFDF9;
+  border: 1.5px solid var(--champagne);
+  line-height: 0;
+}
+
+.ticket-code-pill {
+  font-size: 0.82rem;
+  font-weight: 800;
+  letter-spacing: 0.06em;
+  color: var(--champagne);
+}
+
+.vip-ticket-stub small {
+  font-size: 0.72rem;
+  color: rgba(250, 246, 240, 0.72);
+}
+
+.empty-personal-box {
+  background: var(--card-white);
+  border: 1.5px dashed var(--border-strong);
+  border-radius: 22px;
+  padding: 36px 28px;
+  text-align: center;
+}
+
+.empty-personal-box h4 {
+  font-size: 1.18rem;
+  color: var(--burgundy-dark);
+  margin-bottom: 8px;
+}
+
+.empty-personal-box p {
+  color: var(--muted);
+  font-size: 0.92rem;
+  max-width: 520px;
+  margin: 0 auto 18px;
+}
+
+.admin-user-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  padding: 13px 16px;
+  border-radius: 15px;
+  background: var(--off-white);
+  border: 1.5px solid var(--border);
+}
+
+.admin-user-row.is-admin-row {
+  border-color: #c9aa7a;
+}
+
+.role-badge-admin {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 5px 12px;
+  border-radius: var(--radius-pill);
+  background: #2A0610;
+  color: #DFC3A0;
+  border: 1px solid #DFC3A0;
+  font-size: 0.76rem;
+  font-weight: 800;
+  white-space: nowrap;
+}
+
+/* ======================== THEME TOGGLE BUTTON & SOFT BLACK-BURGUNDY DARK MODE ======================== */
+.theme-toggle-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  padding: 8px 14px;
+  border-radius: var(--radius-pill);
+  border: 1.5px solid var(--border-strong);
+  background: var(--card-white);
+  color: var(--burgundy-dark);
+  font-family: inherit;
+  font-size: 0.82rem;
+  font-weight: 800;
+  cursor: pointer;
+  transition: all 0.22s ease;
+  white-space: nowrap;
+}
+
+.theme-toggle-btn:hover {
+  border-color: var(--burgundy);
+  transform: translateY(-1px);
+}
+
+/* Soft Dark Black & Burgundy Palette */
+html[data-theme="dark"] {
+  --burgundy: #A82342;
+  --burgundy-hover: #C42B4F;
+  --burgundy-mid: #6E1328;
+  --burgundy-dark: #F4ECE3;
+  --burgundy-deep: #0E070A;
+  --warm-cream: #1B1115;
+  --card-white: #23151B;
+  --champagne: #E3C7A3;
+  --champagne-soft: #311D24;
+  --ink: #F3EBE2;
+  --muted: #BFA6AD;
+  --border: rgba(208, 92, 118, 0.22);
+  --border-strong: rgba(227, 199, 163, 0.28);
+  --shadow-sm: 0 10px 28px rgba(0, 0, 0, 0.36);
+  --shadow-md: 0 22px 54px rgba(0, 0, 0, 0.48);
+  --shadow-lg: 0 32px 76px rgba(0, 0, 0, 0.62);
+}
+
+html[data-theme="dark"] body,
+html[data-theme="dark"] .planner-section,
+html[data-theme="dark"] .standards-section,
+html[data-theme="dark"] .account-hub-section,
+html[data-theme="dark"] section[style*="background:var(--off-white)"] {
+  background: #140D10 !important;
+  color: var(--ink);
+}
+
+html[data-theme="dark"] .navbar {
+  background: rgba(20, 12, 16, 0.92);
+  border-bottom-color: rgba(190, 56, 86, 0.28);
+}
+
+html[data-theme="dark"] .theme-toggle-btn {
+  background: linear-gradient(135deg, #2D111A, #1B0A10);
+  border-color: rgba(227, 199, 163, 0.45);
+  color: var(--champagne);
+}
+
+html[data-theme="dark"] .hero-section {
+  background:
+    radial-gradient(circle at 86% 14%, rgba(168, 35, 66, 0.24), transparent 44%),
+    radial-gradient(circle at 10% 86%, rgba(122, 21, 43, 0.18), transparent 40%),
+    #140D10;
+}
+
+html[data-theme="dark"] .wedding-studio-section {
+  background:
+    radial-gradient(circle at 16% 22%, rgba(168, 35, 66, 0.22), transparent 45%),
+    radial-gradient(circle at 84% 80%, rgba(227, 199, 163, 0.08), transparent 45%),
+    #140D10;
+}
+
+/* Surfaces & Inputs in Soft Black-Burgundy Mode */
+html[data-theme="dark"] .field input[type="text"],
+html[data-theme="dark"] .field input[type="email"],
+html[data-theme="dark"] .field input[type="date"],
+html[data-theme="dark"] .field input[type="number"],
+html[data-theme="dark"] .field input[type="password"],
+html[data-theme="dark"] .field select,
+html[data-theme="dark"] .field textarea,
+html[data-theme="dark"] .lookup-row input,
+html[data-theme="dark"] .crud-controls-right select,
+html[data-theme="dark"] .crud-controls-right input,
+html[data-theme="dark"] .order-meta-grid,
+html[data-theme="dark"] .admin-user-row,
+html[data-theme="dark"] .auth-tab-switcher,
+html[data-theme="dark"] .sub-tag,
+html[data-theme="dark"] .pkg-choice-card,
+html[data-theme="dark"] .guest-stepper-bar,
+html[data-theme="dark"] .metric-tile,
+html[data-theme="dark"] .cat-sel-btn,
+html[data-theme="dark"] .addon-box,
+html[data-theme="dark"] .st-pill,
+html[data-theme="dark"] .act-btn,
+html[data-theme="dark"] .modal-close,
+html[data-theme="dark"] .concept-pill-btn,
+html[data-theme="dark"] div[style*="background:var(--off-white)"] {
+  background: #1A1014 !important;
+  color: var(--ink);
+  border-color: var(--border-strong);
+}
+
+html[data-theme="dark"] .field input:focus,
+html[data-theme="dark"] .field select:focus,
+html[data-theme="dark"] .field textarea:focus {
+  background: #28171E !important;
+  border-color: #D64567 !important;
+  color: #FAF6F0;
+}
+
+/* Keep Active Pills & Burgundy Buttons Vibrant */
+html[data-theme="dark"] .cat-sel-btn.active,
+html[data-theme="dark"] .concept-pill-btn.active,
+html[data-theme="dark"] .topic-switch-btn.active,
+html[data-theme="dark"] .st-pill.active,
+html[data-theme="dark"] .preset-pill:hover,
+html[data-theme="dark"] .preset-pill.active,
+html[data-theme="dark"] .act-btn:hover {
+  background: var(--burgundy) !important;
+  color: #FAF6F0 !important;
+  border-color: var(--burgundy) !important;
+}
+
+/* Dark Burgundy-Black Components That Previously Used --burgundy-dark as Background */
+html[data-theme="dark"] .ui-window-bar {
+  background: #2C0B15;
+  border-bottom: 1px solid rgba(227, 199, 163, 0.18);
+}
+
+html[data-theme="dark"] .btn-dark {
+  background: #3A0E1C;
+  color: #FAF6F0;
+  border: 1px solid rgba(227, 199, 163, 0.28);
+}
+
+html[data-theme="dark"] .btn-champagne,
+html[data-theme="dark"] .sticker-badge,
+html[data-theme="dark"] .admin-role-tag,
+html[data-theme="dark"] .filter-btn:hover,
+html[data-theme="dark"] .filter-btn.active {
+  color: #24040C;
+}
+
+html[data-theme="dark"] .quote-card {
+  background: linear-gradient(155deg, #2B0914 0%, #15050A 100%);
+  color: #FAF6F0;
+  border-color: rgba(227, 199, 163, 0.3);
+}
+
+html[data-theme="dark"] .toast {
+  background: #2B0914;
+  color: #FAF6F0;
+}
+
+html[data-theme="dark"] #videoModal .modal-card {
+  background: #1C080F !important;
+  color: #FAF6F0 !important;
+}
+
+/* Subtle Burgundy Highlights & Badges in Dark Mode */
+html[data-theme="dark"] .eyebrow:not(.on-dark) {
+  background: rgba(168, 35, 66, 0.22);
+  color: #F4B6C4;
+}
+
+html[data-theme="dark"] .eyebrow:not(.on-dark) .dot {
+  background: #F4B6C4;
+}
+
+html[data-theme="dark"] .pkg-feat,
+html[data-theme="dark"] .code-tag,
+html[data-theme="dark"] .std-num {
+  background: rgba(168, 35, 66, 0.26);
+  color: #F7C2CE;
+}
+
+html[data-theme="dark"] .lookup-result-bar,
+html[data-theme="dark"] .pkg-choice-card.selected,
+html[data-theme="dark"] .addon-box:has(input:checked) {
+  background: rgba(168, 35, 66, 0.22) !important;
+  border-color: #C42B4F !important;
+  color: #FAD3DC;
+}
+
+html[data-theme="dark"] .envelope-box {
+  background: linear-gradient(145deg, #27141B, #1A0D12);
+  border-color: rgba(227, 199, 163, 0.18);
+}
+
+html[data-theme="dark"] .envelope-stage-backdrop {
+  background: linear-gradient(155deg, rgba(44, 20, 28, 0.95), rgba(26, 12, 17, 0.92));
+  border-color: rgba(227, 199, 163, 0.34);
+}
+
+html[data-theme="dark"] .pkg-cap-badge {
+  background: rgba(24, 12, 17, 0.92);
+  color: var(--champagne);
+  border: 1px solid rgba(227, 199, 163, 0.3);
+}
+
+html[data-theme="dark"] .st-planlamada { background: rgba(227, 199, 163, 0.18); color: #F2D7B6; }
+html[data-theme="dark"] .st-onayli { background: rgba(168, 35, 66, 0.28); color: #F7B9C7; }
+html[data-theme="dark"] .st-hazir { background: rgba(22, 107, 58, 0.32); color: #9BF2BE; }
+html[data-theme="dark"] .st-tamam { background: rgba(148, 163, 184, 0.22); color: #CBD5E1; }
+html[data-theme="dark"] .st-iptal { background: rgba(190, 18, 60, 0.28); color: #FDA4AF; }
+
+@media (max-width: 900px) {
+  .account-kpi-grid {
+    grid-template-columns: repeat(2, 1fr);
+  }
+  .form-grid-3,
+  .vip-ticket-card,
+  .tickets-list-grid,
+  .personal-cards-grid {
+    grid-template-columns: 1fr;
+  }
+  .vip-ticket-stub {
+    border-left: none;
+    border-top: 2px dashed rgba(223, 195, 160, 0.55);
+    flex-direction: row;
+    justify-content: space-between;
+    padding: 14px 20px;
+  }
+}
+
+/* ======================== 1. KIRMIZI KURDELE ÇÖZÜLÜŞÜ + BORDO LOŞ IŞIK + ZARFTAN ÇIKAN MEKTUP ======================== */
+.spin-envelope-stage {
+  position: relative;
+  width: 100%;
+  max-width: 430px;
+  height: 465px;
+  margin: 0 auto;
+  perspective: 1400px;
+  cursor: pointer;
+  user-select: none;
+}
+
+/* Çıkış esnasında arkada parlayıp mektup tamamen çıktığında sönen güçlü beyaz ışık & parıltılar */
+.white-radiance-wrap {
+  position: absolute;
+  left: 50%;
+  top: 48%;
+  width: 470px;
+  height: 470px;
+  transform: translate(-50%, -50%) scale(0.6);
+  opacity: 0;
+  pointer-events: none;
+  z-index: 3;
+}
+
+.white-core-burst {
+  position: absolute;
+  inset: 45px;
+  border-radius: 50%;
+  background: radial-gradient(
+    circle,
+    rgba(255, 255, 255, 1) 0%,
+    rgba(255, 255, 255, 0.96) 28%,
+    rgba(248, 252, 255, 0.72) 52%,
+    rgba(255, 255, 255, 0) 76%
+  );
+  box-shadow:
+    0 0 75px 28px rgba(255, 255, 255, 0.95),
+    0 0 150px 55px rgba(255, 255, 255, 0.65);
+  filter: blur(8px);
+}
+
+.white-light-rays {
+  position: absolute;
+  inset: 0;
+  border-radius: 50%;
+  background: repeating-conic-gradient(
+    from 0deg,
+    rgba(255, 255, 255, 0.95) 0deg 8deg,
+    rgba(255, 255, 255, 0.08) 8deg 22deg
+  );
+  -webkit-mask-image: radial-gradient(circle, rgba(0,0,0,1) 0%, rgba(0,0,0,0.85) 42%, rgba(0,0,0,0) 72%);
+  mask-image: radial-gradient(circle, rgba(0,0,0,1) 0%, rgba(0,0,0,0.85) 42%, rgba(0,0,0,0) 72%);
+  filter: blur(2px);
+}
+
+.w-sparkle {
+  position: absolute;
+  color: #FFFFFF;
+  font-style: normal;
+  line-height: 1;
+  text-shadow:
+    0 0 8px #FFFFFF,
+    0 0 18px #FFFFFF,
+    0 0 32px rgba(255, 255, 255, 0.98),
+    0 0 10px rgba(122, 21, 43, 0.35);
+}
+
+.w-sparkle.sp-1 { top: 14%; left: 16%; font-size: 2rem; }
+.w-sparkle.sp-2 { top: 10%; right: 17%; font-size: 2.25rem; }
+.w-sparkle.sp-3 { top: 38%; left: 5%; font-size: 1.75rem; }
+.w-sparkle.sp-4 { top: 36%; right: 5%; font-size: 1.9rem; }
+.w-sparkle.sp-5 { bottom: 24%; left: 12%; font-size: 1.65rem; }
+.w-sparkle.sp-6 { bottom: 22%; right: 12%; font-size: 1.8rem; }
+
+.spin-env-back {
+  position: absolute;
+  bottom: 34px;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 380px;
+  max-width: 94%;
+  height: 236px;
+  border-radius: 16px;
+  background: linear-gradient(180deg, #380713 0%, #1F030A 100%);
+  border: 1.5px solid rgba(223, 195, 160, 0.55);
+  box-shadow: 0 24px 54px rgba(35, 5, 13, 0.34);
+  z-index: 2;
+  transition: opacity 0.45s ease, transform 0.5s ease;
+}
+
+/* Başlangıçta zarfın içinde TAMAMEN GİZLİ ve KAPALI (Dönüş yok, tamamen düz!) */
+.lux-wedding-card.spin-card {
+  position: absolute;
+  left: 50%;
+  bottom: 44px;
+  width: 344px;
+  max-width: 88%;
+  height: 382px;
+  transform-origin: center center;
+  transform: translateX(-50%) translateY(84px) scale(0.55);
+  z-index: 4;
+  opacity: 1;
+  pointer-events: none;
+}
+
+.spin-env-pocket {
+  position: absolute;
+  bottom: 34px;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 380px;
+  max-width: 94%;
+  height: 236px;
+  border-radius: 16px;
+  background: linear-gradient(165deg, #6E1226 0%, #4A0A19 58%, #2E040E 100%);
+  clip-path: polygon(0 0, 50% 45%, 100% 0, 100% 100%, 0 100%);
+  border-bottom: 2px solid rgba(223, 195, 160, 0.58);
+  z-index: 6;
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  padding-bottom: 16px;
+  pointer-events: none;
+}
+
+.spin-env-label {
+  text-align: center;
+  padding: 0 18px;
+}
+
+.spin-env-label strong {
+  display: block;
+  font-family: 'Playfair Display', Georgia, serif;
+  font-size: 1.02rem;
+  color: #FAF6F0;
+  margin-bottom: 2px;
+}
+
+.spin-env-label span {
+  display: block;
+  font-size: 0.63rem;
+  font-weight: 800;
+  letter-spacing: 0.13em;
+  color: #DFC3A0;
+  text-transform: uppercase;
+}
+
+.spin-env-flap {
+  position: absolute;
+  bottom: 138px;
+  left: 50%;
+  transform: translateX(-50%) rotateX(0deg);
+  transform-origin: top center;
+  width: 380px;
+  max-width: 94%;
+  height: 132px;
+  border-radius: 16px 16px 0 0;
+  background: linear-gradient(180deg, #861830 0%, #5B0E20 100%);
+  clip-path: polygon(0 0, 100% 0, 50% 100%);
+  z-index: 8;
+  pointer-events: none;
+}
+
+/* KIRMIZI SATEN KURDELE VE ORTA FİYONK (AHM Amblemi yerine!) */
+.red-ribbon-wrap {
+  position: absolute;
+  bottom: 34px;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 380px;
+  max-width: 94%;
+  height: 236px;
+  border-radius: 16px;
+  overflow: visible;
+  z-index: 10;
+  pointer-events: none;
+}
+
+.ribbon-band-left,
+.ribbon-band-right {
+  position: absolute;
+  top: 106px;
+  height: 24px;
+  width: 51%;
+  background: linear-gradient(180deg, #EF2B4C 0%, #C81634 52%, #930C22 100%);
+  box-shadow:
+    0 4px 12px rgba(0, 0, 0, 0.36),
+    inset 0 1px 0 rgba(255, 210, 218, 0.45),
+    inset 0 -1px 0 rgba(80, 4, 16, 0.55);
+}
+
+.ribbon-band-left {
+  left: 0;
+  border-radius: 4px 0 0 4px;
+  transform-origin: left center;
+}
+
+.ribbon-band-right {
+  right: 0;
+  border-radius: 0 4px 4px 0;
+  transform-origin: right center;
+}
+
+.ribbon-bow {
+  position: absolute;
+  top: 118px;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  width: 120px;
+  height: 90px;
+}
+
+.ribbon-loop-left,
+.ribbon-loop-right {
+  position: absolute;
+  top: 16px;
+  width: 52px;
+  height: 36px;
+  background: radial-gradient(circle at 35% 30%, #FF4D6A 0%, #CF1736 62%, #8A0A20 100%);
+  border: 1px solid rgba(255, 195, 205, 0.38);
+  box-shadow: 0 7px 15px rgba(0, 0, 0, 0.38);
+}
+
+.ribbon-loop-left {
+  left: 8px;
+  border-radius: 50% 18% 18% 50% / 58% 36% 36% 58%;
+  transform: rotate(-14deg);
+  transform-origin: right center;
+}
+
+.ribbon-loop-right {
+  right: 8px;
+  border-radius: 18% 50% 50% 18% / 36% 58% 58% 36%;
+  transform: rotate(14deg);
+  transform-origin: left center;
+}
+
+.ribbon-tail-left,
+.ribbon-tail-right {
+  position: absolute;
+  top: 40px;
+  width: 20px;
+  height: 48px;
+  background: linear-gradient(180deg, #B5122D 0%, #DF2242 65%, #9B0D24 100%);
+  clip-path: polygon(0 0, 100% 0, 100% 100%, 50% 82%, 0 100%);
+  filter: drop-shadow(0 5px 8px rgba(0, 0, 0, 0.35));
+}
+
+.ribbon-tail-left {
+  left: 34px;
+  transform: rotate(22deg);
+  transform-origin: top center;
+}
+
+.ribbon-tail-right {
+  right: 34px;
+  transform: rotate(-22deg);
+  transform-origin: top center;
+}
+
+.ribbon-knot {
+  position: absolute;
+  top: 25px;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 24px;
+  height: 24px;
+  border-radius: 7px;
+  background: linear-gradient(145deg, #FF5974 0%, #B8122E 60%, #7B081B 100%);
+  border: 1px solid rgba(255, 210, 218, 0.45);
+  box-shadow: 0 4px 10px rgba(0, 0, 0, 0.42);
+}
+
+/* AÇILIŞ KOREOGRAFİSİ (.is-open — Toplam 1.85s):
+   1) Kırmızı kurdele fiyonku çözülür ve şeritler iki yana kayarak açılır (0s - 0.52s)
+   2) Arkada GÜÇLÜ BEYAZ IŞIK & PARILTILAR başlar (mektup tamamen çıktığında 1.85s'de biter!)
+   3) Zarfın üst kapağı açılır, içinden mektup DÖNMEDEN DÜZ ŞEKİLDE çıkar, öne geçer ve zarf kaybolur! */
+.spin-envelope-stage.is-open .white-radiance-wrap {
+  animation: whiteRadianceBurst 1.85s ease-in-out forwards;
+}
+
+.spin-envelope-stage.is-open .white-light-rays {
+  animation: whiteRaysSpin 1.85s linear forwards;
+}
+
+.spin-envelope-stage.is-open .w-sparkle {
+  animation: whiteSparkleTwinkle 0.62s ease-in-out 3;
+}
+
+.spin-envelope-stage.is-open .ribbon-loop-left {
+  animation: ribbonLoopLeftUntie 0.52s cubic-bezier(0.4, 0, 0.2, 1) forwards;
+}
+.spin-envelope-stage.is-open .ribbon-loop-right {
+  animation: ribbonLoopRightUntie 0.52s cubic-bezier(0.4, 0, 0.2, 1) forwards;
+}
+.spin-envelope-stage.is-open .ribbon-tail-left {
+  animation: ribbonTailLeftUntie 0.52s ease-out forwards;
+}
+.spin-envelope-stage.is-open .ribbon-tail-right {
+  animation: ribbonTailRightUntie 0.52s ease-out forwards;
+}
+.spin-envelope-stage.is-open .ribbon-knot {
+  animation: ribbonKnotFade 0.42s ease-out forwards;
+}
+.spin-envelope-stage.is-open .ribbon-band-left {
+  animation: ribbonSlideLeft 0.56s cubic-bezier(0.4, 0, 0.2, 1) forwards;
+}
+.spin-envelope-stage.is-open .ribbon-band-right {
+  animation: ribbonSlideRight 0.56s cubic-bezier(0.4, 0, 0.2, 1) forwards;
+}
+
+.spin-envelope-stage.is-open .spin-env-flap {
+  animation: flapOpenThenVanish 1.85s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
+.spin-envelope-stage.is-open .spin-env-back,
+.spin-envelope-stage.is-open .spin-env-pocket {
+  animation: envelopeVanishBehind 1.85s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
+.spin-envelope-stage.is-open .lux-wedding-card.spin-card {
+  pointer-events: auto;
+  animation: cardStraightOutOfEnvelope 1.85s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
+@keyframes whiteRadianceBurst {
+  0%, 8% {
+    opacity: 0;
+    transform: translate(-50%, -50%) scale(0.55);
+  }
+  28% {
+    opacity: 1;
+    transform: translate(-50%, -50%) scale(1.05);
+  }
+  66% {
+    opacity: 1;
+    transform: translate(-50%, -50%) scale(1.22);
+  }
+  88% {
+    opacity: 0.45;
+    transform: translate(-50%, -50%) scale(1.1);
+  }
+  100% {
+    opacity: 0;
+    transform: translate(-50%, -50%) scale(0.85);
+    visibility: hidden;
+  }
+}
+
+@keyframes whiteRaysSpin {
+  from { transform: rotate(0deg) scale(0.92); }
+  to { transform: rotate(42deg) scale(1.12); }
+}
+
+@keyframes whiteSparkleTwinkle {
+  0%, 100% { transform: scale(0.75); opacity: 0.65; }
+  50% { transform: scale(1.32); opacity: 1; }
+}
+
+@keyframes ribbonLoopLeftUntie {
+  0% { transform: rotate(-14deg) scale(1, 1); opacity: 1; }
+  48% { transform: translateX(-22px) rotate(-4deg) scale(1.45, 0.3); opacity: 0.9; }
+  100% { transform: translateX(-95px) rotate(0deg) scale(0.2, 0.15); opacity: 0; }
+}
+
+@keyframes ribbonLoopRightUntie {
+  0% { transform: rotate(14deg) scale(1, 1); opacity: 1; }
+  48% { transform: translateX(22px) rotate(4deg) scale(1.45, 0.3); opacity: 0.9; }
+  100% { transform: translateX(95px) rotate(0deg) scale(0.2, 0.15); opacity: 0; }
+}
+
+@keyframes ribbonTailLeftUntie {
+  0% { transform: rotate(22deg) translateY(0); opacity: 1; }
+  100% { transform: rotate(52deg) translate(-65px, 18px) scaleY(1.25); opacity: 0; }
+}
+
+@keyframes ribbonTailRightUntie {
+  0% { transform: rotate(-22deg) translateY(0); opacity: 1; }
+  100% { transform: rotate(-52deg) translate(65px, 18px) scaleY(1.25); opacity: 0; }
+}
+
+@keyframes ribbonKnotFade {
+  0% { transform: translateX(-50%) scale(1); opacity: 1; }
+  50% { transform: translateX(-50%) scale(0.7, 0.45); opacity: 0.8; }
+  100% { transform: translateX(-50%) scale(0.1); opacity: 0; }
+}
+
+@keyframes ribbonSlideLeft {
+  0%, 18% { transform: translateX(0) scaleX(1); opacity: 1; }
+  100% { transform: translateX(-45px) scaleX(0); opacity: 0; }
+}
+
+@keyframes ribbonSlideRight {
+  0%, 18% { transform: translateX(0) scaleX(1); opacity: 1; }
+  100% { transform: translateX(45px) scaleX(0); opacity: 0; }
+}
+
+@keyframes flapOpenThenVanish {
+  0%, 20% {
+    transform: translateX(-50%) rotateX(0deg);
+    z-index: 8;
+    opacity: 1;
+  }
+  38% {
+    transform: translateX(-50%) rotateX(180deg);
+    z-index: 1;
+    opacity: 1;
+  }
+  70% {
+    transform: translateX(-50%) rotateX(180deg);
+    z-index: 1;
+    opacity: 1;
+  }
+  100% {
+    transform: translateX(-50%) translateY(28px) rotateX(180deg) scale(0.84);
+    z-index: 1;
+    opacity: 0;
+    visibility: hidden;
+  }
+}
+
+@keyframes envelopeVanishBehind {
+  0%, 70% {
+    opacity: 1;
+    transform: translateX(-50%) translateY(0) scale(1);
+  }
+  100% {
+    opacity: 0;
+    transform: translateX(-50%) translateY(28px) scale(0.84);
+    visibility: hidden;
+  }
+}
+
+@keyframes cardStraightOutOfEnvelope {
+  0%, 24% {
+    z-index: 4;
+    transform: translateX(-50%) translateY(84px) scale(0.55);
+  }
+  46% {
+    z-index: 4;
+    transform: translateX(-50%) translateY(-54px) scale(0.70);
+  }
+  68% {
+    z-index: 4;
+    transform: translateX(-50%) translateY(-168px) scale(0.84);
+  }
+  71% {
+    z-index: 26;
+    transform: translateX(-50%) translateY(-164px) scale(0.86);
+  }
+  100% {
+    z-index: 26;
+    transform: translateX(-50%) translateY(-8px) scale(1.02);
+  }
+}
+
+/* ======================== 2. SADECE GİRİŞ SONRASI ÜST BÖLGE İNDİRİM ÇARKI & UYARISI ======================== */
+.top-wheel-welcome-alert {
+  background: linear-gradient(90deg, #3D0816 0%, #7A152B 50%, #3D0816 100%);
+  color: #FAF6F0;
+  border-bottom: 1.5px solid #DFC3A0;
+  padding: 10px 5%;
+  position: relative;
+  z-index: 250;
+  animation: slideDownAlert 0.4s ease forwards;
+}
+
+@keyframes slideDownAlert {
+  from { transform: translateY(-100%); opacity: 0; }
+  to { transform: translateY(0); opacity: 1; }
+}
+
+.top-wheel-alert-inner {
+  max-width: 1320px;
+  margin: 0 auto;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+  flex-wrap: wrap;
+}
+
+.top-wheel-alert-text {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  font-size: 0.86rem;
+}
+
+.top-wheel-alert-text .alert-spark {
+  font-size: 1.35rem;
+}
+
+.top-wheel-alert-text > div > strong {
+  display: block;
+  color: #DFC3A0;
+  font-size: 0.9rem;
+}
+
+.top-alert-close {
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  border: 1px solid rgba(250, 246, 240, 0.3);
+  background: rgba(0, 0, 0, 0.22);
+  color: #FAF6F0;
+  cursor: pointer;
+  font-weight: 800;
+}
+
+.top-wheel-anchor {
+  position: relative;
+}
+
+.top-wheel-trigger-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  padding: 8px 14px;
+  border-radius: var(--radius-pill);
+  background: linear-gradient(135deg, #7A152B, #490A18);
+  border: 1.5px solid #DFC3A0;
+  color: #FAF6F0;
+  font-family: inherit;
+  font-size: 0.82rem;
+  font-weight: 800;
+  cursor: pointer;
+  text-decoration: none;
+  box-shadow: 0 6px 18px rgba(122, 21, 43, 0.28);
+  white-space: nowrap;
+  transition: transform 0.2s ease;
+}
+
+.top-wheel-trigger-btn:hover {
+  transform: translateY(-1px);
+}
+
+.top-wheel-trigger-btn.is-coupon {
+  background: linear-gradient(135deg, #166B3A, #0E4726);
+  border-color: #A7F3D0;
+}
+
+.top-wheel-dropdown {
+  display: none;
+  position: absolute;
+  top: calc(100% + 12px);
+  right: 0;
+  width: 350px;
+  background: var(--card-white);
+  color: var(--ink);
+  border: 2px solid #DFC3A0;
+  border-radius: 24px;
+  padding: 20px;
+  box-shadow: var(--shadow-lg);
+  z-index: 350;
+}
+
+.top-wheel-dropdown.open {
+  display: block;
+  animation: calmFade 0.22s ease forwards;
+}
+
+.top-wheel-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 10px;
+  margin-bottom: 8px;
+}
+
+.wheel-badge-tag {
+  display: inline-block;
+  font-size: 0.66rem;
+  font-weight: 800;
+  letter-spacing: 0.06em;
+  padding: 3px 9px;
+  border-radius: var(--radius-pill);
+  background: #F9E6EA;
+  color: #7A152B;
+  margin-bottom: 4px;
+}
+
+.top-wheel-head h4 {
+  font-size: 1.12rem;
+  font-weight: 800;
+  color: var(--burgundy-dark);
+}
+
+.top-wheel-sub {
+  font-size: 0.8rem;
+  color: var(--muted);
+  margin-bottom: 14px;
+  line-height: 1.45;
+}
+
+.wheel-stage-box {
+  position: relative;
+  width: 236px;
+  height: 236px;
+  margin: 0 auto 14px;
+}
+
+.wheel-pointer-pin {
+  position: absolute;
+  top: -12px;
+  left: 50%;
+  transform: translateX(-50%);
+  color: #7A152B;
+  font-size: 1.35rem;
+  z-index: 10;
+  text-shadow: 0 2px 6px rgba(0, 0, 0, 0.25);
+}
+
+html[data-theme="dark"] .wheel-pointer-pin {
+  color: #DFC3A0;
+}
+
+#topWelcomeWheelCanvas {
+  border-radius: 50%;
+  border: 3px solid #DFC3A0;
+  box-shadow: 0 12px 30px rgba(35, 5, 13, 0.25);
+  transition: transform 4.1s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.wheel-win-banner {
+  padding: 10px 13px;
+  border-radius: 13px;
+  background: #E6F6EC;
+  border: 1px solid #86EFAC;
+  color: #14532D;
+  font-size: 0.82rem;
+  font-weight: 800;
+  text-align: center;
+  margin-bottom: 12px;
+}
+
+/* ======================== 3. PROFİLE BASINCA ALT ALTA AÇILAN BÖLME ======================== */
+.nav-profile-wrap {
+  position: relative;
+}
+
+.profile-stacked-dropdown {
+  display: none;
+  position: absolute;
+  top: calc(100% + 12px);
+  right: 0;
+  width: 375px;
+  max-width: 92vw;
+  background: var(--card-white);
+  color: var(--ink);
+  border: 1.5px solid #DFC3A0;
+  border-radius: 22px;
+  padding: 18px;
+  box-shadow: var(--shadow-lg);
+  z-index: 350;
+}
+
+.profile-stacked-dropdown.open {
+  display: block;
+  animation: calmFade 0.22s ease forwards;
+}
+
+.psd-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  padding-bottom: 12px;
+  border-bottom: 1px solid var(--border);
+  margin-bottom: 12px;
+}
+
+.psd-role-chip {
+  display: inline-block;
+  font-size: 0.68rem;
+  font-weight: 800;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  padding: 3px 10px;
+  border-radius: var(--radius-pill);
+  background: rgba(122, 21, 43, 0.1);
+  color: var(--burgundy);
+  margin-bottom: 4px;
+}
+
+.psd-role-chip.founder {
+  background: linear-gradient(135deg, #2B0610, #5E1224);
+  color: #DFC3A0;
+  border: 1px solid #DFC3A0;
+}
+
+.psd-header h4 {
+  font-size: 1.12rem;
+  font-weight: 800;
+  color: var(--burgundy-dark);
+}
+
+.drawer-close-btn {
+  width: 30px;
+  height: 30px;
+  border-radius: 9px;
+  border: 1px solid var(--border-strong);
+  background: var(--off-white);
+  color: var(--ink);
+  font-weight: 800;
+  cursor: pointer;
+}
+
+.psd-section {
+  padding-bottom: 12px;
+  margin-bottom: 12px;
+  border-bottom: 1px solid var(--border);
+}
+
+.psd-section-title {
+  font-size: 0.7rem;
+  font-weight: 800;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  color: var(--muted);
+  margin-bottom: 8px;
+}
+
+.psd-info-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 10px;
+  padding: 8px 11px;
+  border-radius: 11px;
+  background: var(--off-white);
+  border: 1px solid var(--border);
+  font-size: 0.8rem;
+  margin-bottom: 6px;
+}
+
+.psd-info-row span {
+  color: var(--muted);
+  font-weight: 600;
+}
+
+.psd-info-row strong {
+  color: var(--ink);
+  font-weight: 800;
+  text-align: right;
+  word-break: break-all;
+}
+
+.psd-items-stack {
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+  max-height: 220px;
+  overflow-y: auto;
+}
+
+.psd-purchased-item {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 10px;
+  padding: 9px 12px;
+  border-radius: 12px;
+  background: var(--off-white);
+  border: 1px solid var(--border);
+}
+
+.psd-item-kind {
+  display: block;
+  font-size: 0.69rem;
+  font-weight: 800;
+  color: var(--burgundy);
+  margin-bottom: 2px;
+}
+
+.psd-item-info strong {
+  display: block;
+  font-size: 0.83rem;
+  color: var(--burgundy-dark);
+  line-height: 1.25;
+}
+
+.psd-item-info small {
+  display: block;
+  font-size: 0.73rem;
+  color: var(--muted);
+}
+
+.psd-item-link {
+  font-size: 0.75rem;
+  font-weight: 800;
+  color: var(--burgundy);
+  text-decoration: none;
+  white-space: nowrap;
+  padding: 5px 9px;
+  border-radius: 8px;
+  background: rgba(122, 21, 43, 0.08);
+}
+
+.psd-empty-note {
+  font-size: 0.8rem;
+  color: var(--muted);
+  padding: 10px;
+  border-radius: 11px;
+  background: var(--off-white);
+  text-align: center;
+}
+
+.psd-actions-stack {
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+}
+
+.psd-action-btn {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 10px 13px;
+  border-radius: 12px;
+  background: var(--off-white);
+  border: 1px solid var(--border-strong);
+  color: var(--burgundy-dark);
+  text-decoration: none;
+  font-size: 0.82rem;
+  font-weight: 800;
+  transition: background 0.18s ease;
+}
+
+.psd-action-btn:hover {
+  border-color: var(--burgundy);
+}
+
+.psd-action-btn.founder-btn {
+  background: linear-gradient(135deg, #2B0610, #5E1224);
+  color: #DFC3A0;
+  border-color: #DFC3A0;
+}
+
+.psd-action-btn.logout-btn {
+  color: #9F1239;
+}
+
+/* ======================== 4. DAVETİYE PAYLAŞMA MODAL STİLLERİ ======================== */
+.share-custom-guest-box {
+  background: var(--off-white);
+  border: 1px solid var(--border);
+  border-radius: 15px;
+  padding: 14px;
+  margin-bottom: 14px;
+}
+
+.share-custom-guest-box label {
+  display: block;
+  font-size: 0.82rem;
+  font-weight: 800;
+  color: var(--burgundy-dark);
+  margin-bottom: 7px;
+}
+
+.share-custom-guest-box input {
+  width: 100%;
+  padding: 10px 13px;
+  border-radius: 11px;
+  border: 1.5px solid var(--border-strong);
+  background: var(--card-white);
+  color: var(--ink);
+  font-family: inherit;
+  font-weight: 700;
+  font-size: 0.88rem;
+  margin-bottom: 6px;
+}
+
+.share-custom-guest-box small {
+  display: block;
+  font-size: 0.76rem;
+  color: var(--muted);
+  line-height: 1.4;
+}
+
+.share-link-copy-row {
+  display: flex;
+  gap: 8px;
+  margin-bottom: 14px;
+}
+
+.share-link-copy-row input {
+  flex: 1;
+  padding: 10px 12px;
+  border-radius: 11px;
+  border: 1.5px solid var(--border-strong);
+  background: var(--off-white);
+  color: var(--ink);
+  font-family: monospace;
+  font-size: 0.79rem;
+}
+
+.share-channels-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+  margin-bottom: 16px;
+}
+
+.share-chan-btn {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  padding: 11px 14px;
+  border-radius: 13px;
+  border: 1.5px solid var(--border-strong);
+  background: var(--off-white);
+  color: var(--burgundy-dark);
+  font-family: inherit;
+  font-size: 0.84rem;
+  font-weight: 800;
+  text-decoration: none;
+  cursor: pointer;
+  transition: transform 0.18s ease;
+}
+
+.share-chan-btn:hover {
+  transform: translateY(-1px);
+}
+
+.share-chan-btn.whatsapp {
+  background: #1B7F46;
+  border-color: #1B7F46;
+  color: #FFFFFF;
+}
+
+.share-chan-btn.preview {
+  background: var(--burgundy);
+  border-color: var(--burgundy);
+  color: #FAF6F0;
+}
+
+.share-qr-row {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  padding: 14px;
+  border-radius: 16px;
+  background: var(--off-white);
+  border: 1px solid var(--border);
+}
+
+.share-qr-thumb {
+  width: 92px;
+  height: 92px;
+  border-radius: 11px;
+  border: 2px solid #DFC3A0;
+  background: #FFFDF9;
+  flex-shrink: 0;
+}
+
+html[data-theme="dark"] .psd-info-row,
+html[data-theme="dark"] .psd-purchased-item,
+html[data-theme="dark"] .psd-empty-note,
+html[data-theme="dark"] .psd-action-btn:not(.founder-btn),
+html[data-theme="dark"] .drawer-close-btn,
+html[data-theme="dark"] .share-custom-guest-box,
+html[data-theme="dark"] .share-link-copy-row input,
+html[data-theme="dark"] .share-chan-btn:not(.whatsapp):not(.preview),
+html[data-theme="dark"] .share-qr-row {
+  background: #1A1014;
+  color: var(--ink);
+  border-color: var(--border-strong);
+}
+
+html[data-theme="dark"] .share-custom-guest-box input {
+  background: #25161C;
+  color: var(--ink);
+}

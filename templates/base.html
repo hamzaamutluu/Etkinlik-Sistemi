@@ -1,0 +1,374 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>{% block title %}AhmOrganizasyon | Etkinlik &amp; Davet Platformu{% endblock %}</title>
+  <link rel="icon" type="image/svg+xml" href="/static/images/ahm-logo.svg" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,600;0,700;1,500;1,600&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <script>
+    (function() {
+      try {
+        if (localStorage.getItem('ahm_theme') === 'dark') {
+          document.documentElement.setAttribute('data-theme', 'dark');
+        }
+      } catch (e) {}
+    })();
+  </script>
+  <link rel="stylesheet" href="/static/css/style.css" />
+  <link rel="stylesheet" href="/static/css/multipage.css" />
+</head>
+<body>
+
+  {% if current_user and not current_user.wheel_spun %}
+  <!-- İLK GİRİŞE ÖZEL ÜST BÖLGE UYARI ÇUBUĞU (GİRİŞ YAPMADAN KESİNLİKLE GÖRÜNMEZ!) -->
+  <div class="top-wheel-welcome-alert {% if trigger_wheel_welcome_alert %}just-logged-in{% endif %}" id="topWheelAlertBar">
+    <div class="top-wheel-alert-inner">
+      <div class="top-wheel-alert-text">
+        <span class="alert-spark">🎡</span>
+        <div>
+          <strong>Hoş Geldiniz {{ current_user.full_name }}! İlk Alışverişinize Özel Şans Çarkı Hakkınız Hazır.</strong>
+          <span>Üst bölgedeki çarkı çevirerek <strong>%50'ye varan</strong> ilk sipariş indiriminizi hemen kazanın!</span>
+        </div>
+      </div>
+      <div style="display:flex; align-items:center; gap:8px;">
+        <button type="button" class="btn btn-champagne btn-sm" onclick="openTopWheelPanel()">🎡 Çarkı Şimdi Çevir</button>
+        <button type="button" class="top-alert-close" onclick="document.getElementById('topWheelAlertBar').style.display='none'" title="Gizle">✕</button>
+      </div>
+    </div>
+  </div>
+  {% endif %}
+
+  <!-- ======================== CALM NAVBAR WITH ENLARGED AHM LOGO ======================== -->
+  <header class="navbar">
+    <div class="nav-inner">
+      <a href="/" class="brand-logo" style="gap:16px;">
+        <span class="ahm-svg-badge">
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 600" role="img" aria-labelledby="ahmHeaderLogoTitle">
+            <title id="ahmHeaderLogoTitle">AHM Klasik Amblem</title>
+            <rect width="600" height="600" fill="#f7f3ed"/>
+            <circle cx="300" cy="270" r="190" fill="none" stroke="#641d31" stroke-width="8"/>
+            <circle cx="300" cy="270" r="173" fill="none" stroke="#c9aa7a" stroke-width="2"/>
+            <path d="M300 91l7 16 18 2-13 12 3 18-15-9-16 9 3-18-13-12 18-2z" fill="#c9aa7a"/>
+            <text x="300" y="310" text-anchor="middle" fill="#641d31" font-family="Georgia,serif" font-size="115" font-weight="600" letter-spacing="-7">AHM</text>
+            <path d="M230 340h140" stroke="#c9aa7a" stroke-width="3" stroke-linecap="round"/>
+            <text x="300" y="382" text-anchor="middle" fill="#641d31" font-family="Georgia,serif" font-size="16" letter-spacing="5">ORGANİZASYON</text>
+            <circle cx="122" cy="270" r="4" fill="#c9aa7a"/>
+            <circle cx="478" cy="270" r="4" fill="#c9aa7a"/>
+          </svg>
+        </span>
+        <div>
+          <div class="brand-text">Ahm<span>Organizasyon</span></div>
+          <small class="brand-sub">Özel Gün &amp; Etkinlik Mimarisi</small>
+        </div>
+      </a>
+
+      <ul class="nav-tabs">
+        <li><a href="/" class="{% if active_page == 'home' %}active{% endif %}">Ana Sayfa</a></li>
+        <li><a href="/kategoriler" class="{% if active_page in ['categories', 'packages'] %}active{% endif %}">Etkinlikler</a></li>
+        <li><a href="/planla" class="{% if active_page == 'planner' %}active{% endif %}">Fiyat &amp; Kişi Hesapla</a></li>
+        <li><a href="/davetiye" class="{% if active_page == 'invitation' %}active{% endif %}">♥ Dijital Davetiye</a></li>
+      </ul>
+
+      <div class="nav-cta-group">
+        {% if current_user %}
+          <!-- SADECE GİRİŞ YAPAN KİŞİDE ÜST BÖLGEDE DURAN İNDİRİM ÇARKI / KUPON YERİ -->
+          <div class="top-wheel-anchor" id="topWheelAnchor">
+            {% if not current_user.wheel_spun %}
+              <button
+                type="button"
+                class="top-wheel-trigger-btn"
+                id="topWheelTriggerBtn"
+                onclick="toggleTopWheelPanel()">
+                <span>🎡</span>
+                <span>İlk Giriş Çarkı</span>
+              </button>
+            {% elif current_user.has_active_discount %}
+              <a
+                href="/planla"
+                class="top-wheel-trigger-btn is-coupon"
+                id="topWheelTriggerBtn"
+                title="İlk siparişinizde otomatik uygulanır ({{ current_user.discount_code }})">
+                <span>🎁</span>
+                <span>%{{ current_user.discount_percent }} İndirimim</span>
+              </a>
+            {% endif %}
+
+            {% if not current_user.wheel_spun %}
+            <!-- ÜST BÖLGEDE AÇILAN ŞANS ÇARKI PANELİ (MAKS. %50, SADECE İLK GİRİŞE ÖZEL) -->
+            <div class="top-wheel-dropdown" id="topWheelDropdown">
+              <div class="top-wheel-head">
+                <div>
+                  <span class="wheel-badge-tag">🎁 SADECE İLK GİRİŞE &amp; İLK SİPARİŞE ÖZEL</span>
+                  <h4>Hoş Geldin İndirim Çarkı</h4>
+                </div>
+                <button type="button" class="drawer-close-btn" onclick="closeTopWheelPanel()">✕</button>
+              </div>
+              <p class="top-wheel-sub">
+                Çarkı çevirin; <strong>%10 ile %50 arasında</strong> kazandığınız indirim ilk organizasyon siparişinizde otomatik olarak fiyattan düşülsün!
+              </p>
+
+              <div class="wheel-stage-box">
+                <div class="wheel-pointer-pin">▼</div>
+                <canvas id="topWelcomeWheelCanvas" width="236" height="236"></canvas>
+              </div>
+
+              <div id="topWheelResultMsg" class="wheel-win-banner" style="display:none;"></div>
+
+              <button
+                type="button"
+                id="topWheelSpinActionBtn"
+                class="btn btn-burgundy"
+                style="width:100%;"
+                onclick="spinTopWelcomeWheel()">
+                🎡 Çarkı Çevir &amp; İndirimini Kazan!
+              </button>
+            </div>
+            {% endif %}
+          </div>
+        {% endif %}
+
+        <button
+          type="button"
+          class="theme-toggle-btn"
+          id="themeToggleBtn"
+          onclick="toggleSiteTheme()"
+          title="Koyu Mod / Açık Mod Değiştir"
+          aria-label="Koyu Mod ve Açık Mod Değiştir">
+          <span class="theme-icon" id="themeToggleIcon">🌙</span>
+          <span class="theme-label" id="themeToggleText">Koyu Mod</span>
+        </button>
+
+        {% if current_user %}
+          <!-- PROFİLE BASINCA ALT ALTA AÇILAN BÖLME (İLETİŞİM + ALDIKLARIM + SADECE KURUCUDA YÖNETİM) -->
+          <div class="nav-profile-wrap" id="navProfileWrap">
+            <button
+              type="button"
+              onclick="toggleNavProfileDropdown()"
+              class="nav-user-pill {% if current_user.is_admin %}is-admin{% endif %} {% if active_page == 'account' %}active{% endif %}"
+              id="navProfileBtn">
+              <span class="admin-crown">{% if current_user.is_admin %}👑{% else %}👤{% endif %}</span>
+              <span class="user-info-stack">
+                <small>{% if current_user.is_admin %}KURUCU &amp; YÖNETİCİ{% else %}PROFİLİM{% endif %}</small>
+                <strong>{{ current_user.full_name }} ▾</strong>
+              </span>
+            </button>
+
+            <div class="profile-stacked-dropdown" id="navProfileDropdown">
+              <!-- 1. Üst Kimlik Başlığı -->
+              <div class="psd-header">
+                <div>
+                  <span class="psd-role-chip {% if current_user.is_admin %}founder{% endif %}">
+                    {% if current_user.is_admin %}👑 {{ current_user.role_title }}{% else %}👤 {{ current_user.role_title }}{% endif %}
+                  </span>
+                  <h4>{{ current_user.full_name }}</h4>
+                </div>
+                <button type="button" class="drawer-close-btn" onclick="closeNavProfileDropdown()">✕</button>
+              </div>
+
+              <!-- 2. İletişim Bilgileri (Alt Alta Sıralı) -->
+              <div class="psd-section">
+                <div class="psd-section-title">İletişim Bilgilerim</div>
+                <div class="psd-info-row">
+                  <span>📧 E-posta</span>
+                  <strong>{{ current_user.email }}</strong>
+                </div>
+                <div class="psd-info-row">
+                  <span>📱 Telefon</span>
+                  <strong>{{ current_user.phone if current_user.phone else 'Belirtilmedi' }}</strong>
+                </div>
+                <div class="psd-info-row">
+                  <span>🎁 İlk Alışveriş İndirimi</span>
+                  <strong id="psdDiscountStatus">
+                    {% if not current_user.wheel_spun %}
+                      <a href="javascript:void(0)" onclick="closeNavProfileDropdown(); openTopWheelPanel();" style="color:var(--burgundy); text-decoration:underline;">🎡 Çark Hakkınız Var (Çevir)</a>
+                    {% elif current_user.has_active_discount %}
+                      %{{ current_user.discount_percent }} Aktif ({{ current_user.discount_code }})
+                    {% elif current_user.discount_used %}
+                      %{{ current_user.discount_percent }} İlk Siparişte Kullanıldı
+                    {% else %}
+                      —
+                    {% endif %}
+                  </strong>
+                </div>
+              </div>
+
+              <!-- 3. Aldıklarım & Oluşturduklarım (Alt Alta Sıralı!) -->
+              <div class="psd-section">
+                <div class="psd-section-title">Aldıklarım &amp; Kayıtlı Hizmetlerim ({{ profile_stacked_items|length }})</div>
+                {% if profile_stacked_items %}
+                <div class="psd-items-stack">
+                  {% for item in profile_stacked_items %}
+                  <div class="psd-purchased-item">
+                    <div class="psd-item-info">
+                      <span class="psd-item-kind">{{ item.icon }} {{ item.kind }}</span>
+                      <strong>{{ item.title }}</strong>
+                      <small>{{ item.meta }}</small>
+                    </div>
+                    <a href="{{ item.url }}" class="psd-item-link">{{ item.action_label }} ›</a>
+                  </div>
+                  {% endfor %}
+                </div>
+                {% else %}
+                <div class="psd-empty-note">
+                  Henüz aldığınız bir düğün davetiyesi, organizasyon paketi veya bilet bulunmuyor.
+                </div>
+                {% endif %}
+              </div>
+
+              <!-- 4. Alt Hesap & Kurucu Yönetim Butonları (Alt Alta Sıralı) -->
+              <div class="psd-actions-stack">
+                <a href="/hesabim" class="psd-action-btn">
+                  <span>⚙️ Hesabım, Sipariş &amp; Bilet Düzenleme</span>
+                  <span>→</span>
+                </a>
+                {% if current_user.is_admin %}
+                <a href="/yonetim" class="psd-action-btn founder-btn">
+                  <span>👑 Kurucu Yönetim Paneli (Tüm Siteyi Gör)</span>
+                  <span>→</span>
+                </a>
+                {% endif %}
+                <a href="/cikis" class="psd-action-btn logout-btn">
+                  <span>🚪 Oturumu Kapat (Çıkış Yap)</span>
+                  <span>→</span>
+                </a>
+              </div>
+            </div>
+          </div>
+        {% else %}
+          <a href="/giris" class="btn btn-outline btn-sm {% if active_page == 'auth' %}active-outline{% endif %}">Giriş Yap</a>
+          <a href="/kayit" class="btn btn-burgundy btn-sm">Kayıt Ol</a>
+        {% endif %}
+      </div>
+    </div>
+  </header>
+
+  <main>
+    {% block content %}{% endblock %}
+  </main>
+
+  <!-- ======================== SHARED FOOTER ======================== -->
+  <footer class="site-footer">
+    <div class="container">
+      <div class="footer-grid">
+        <div class="footer-col">
+          <div style="display:flex; align-items:center; gap:15px; margin-bottom:16px;">
+            <span class="ahm-svg-badge" style="width:66px; height:66px;">
+              <img src="/static/images/ahm-logo.svg" alt="AHM Klasik Amblem" style="width:100%; height:100%; display:block;" />
+            </span>
+            <div>
+              <strong style="font-size:1.3rem; color:var(--off-white);">Ahm<span style="color:var(--champagne);">Organizasyon</span></strong>
+              <small style="display:block; font-size:0.72rem; color:rgba(250,246,240,0.65); letter-spacing:0.1em;">ETKİNLİK &amp; DAVET MİMARİSİ</small>
+            </div>
+          </div>
+          <p style="font-size:0.88rem; color:rgba(250,246,240,0.74); max-width:330px;">
+            Düğün, mezuniyet, doğum günü, gala yemeği, evlilik teklifi, sünnet ve kurumsal organizasyonlarda sade, şeffaf ve profesyonel planlama.
+          </p>
+        </div>
+
+        <div class="footer-col">
+          <h5>Özel Kutlamalar</h5>
+          <ul>
+            <li><a href="/kategori/dugun-nisan">Düğün Salonu &amp; Nişan</a></li>
+            <li><a href="/kategori/mezuniyet">Mezuniyet Balosu &amp; Kep Töreni</a></li>
+            <li><a href="/kategori/dogum-gunu">Doğum Günü &amp; Baby Shower</a></li>
+            <li><a href="/kategori/yemek-gala">Yemek Etkinliği &amp; Gala</a></li>
+            <li><a href="/kategori/teklif-sunnet-acilis">Evlilik Teklifi, Sünnet &amp; Açılış</a></li>
+          </ul>
+        </div>
+
+        <div class="footer-col">
+          <h5>Kurumsal &amp; Sanat</h5>
+          <ul>
+            <li><a href="/kategori/kurumsal">Kurumsal &amp; Ürün Lansmanı</a></li>
+            <li><a href="/kategori/egitim-akademik">Akademik Kongre &amp; Workshop</a></li>
+            <li><a href="/kategori/kulturel-sanatsal">Konser, Festival &amp; Sergi</a></li>
+            <li><a href="/kategori/spor-dijital">Spor, E-Spor &amp; Dijital Fuar</a></li>
+          </ul>
+        </div>
+
+        <div class="footer-col">
+          <h5>Hızlı İşlemler</h5>
+          <ul>
+            <li><a href="/planla">Fiyat, Kişi &amp; Masa Hesapla</a></li>
+            <li><a href="/davetiye">♥ Dijital Düğün Davetiyesi Tasarla</a></li>
+            <li><a href="/giris">Giriş Yap / Kayıt Ol</a></li>
+            <li><a href="/paketler">Tüm Paket Kataloğu (28 Paket)</a></li>
+            <li><a href="/kurumsal">İş Akışı &amp; İSG Standartları</a></li>
+          </ul>
+        </div>
+      </div>
+
+      <div class="footer-bottom">
+        <span>© 2026–2027 AhmOrganizasyon. Tüm hakları saklıdır.</span>
+        <span><a href="javascript:void(0)" onclick="openVideoModal()" style="color:var(--champagne); text-decoration:none;">▶ 20 Saniyelik Tanıtım Filmini İzle</a></span>
+      </div>
+    </div>
+  </footer>
+
+  <!-- ======================== 20s PROMO VIDEO MODAL ======================== -->
+  <div class="modal-backdrop" id="videoModal">
+    <div class="modal-card wide" style="background:var(--burgundy-dark); color:var(--off-white);">
+      <button class="modal-close" onclick="closeVideoModal()">✕</button>
+      <div class="eyebrow on-dark" style="margin-bottom:10px;"><span class="dot"></span> AhmOrganizasyon Tanıtım Filmi (16:9 • 60 FPS)</div>
+      <video id="promoVideoPlayer" controls preload="none" style="width:100%; border-radius:16px; border:1px solid rgba(223,195,160,0.3); background:#000;">
+        <source src="/static/video/tanitim.mp4" type="video/mp4" />
+      </video>
+    </div>
+  </div>
+
+  <!-- ======================== SADE DAVETİYE LİNKİ PAYLAŞMA MODAL ======================== -->
+  <div class="modal-backdrop" id="weddingShareModal">
+    <div class="modal-card" style="max-width:520px;">
+      <button class="modal-close" onclick="closeModal('weddingShareModal')">✕</button>
+      <div class="eyebrow" style="margin-bottom:8px;"><span class="dot"></span> Davetiye Paylaşım Linki</div>
+      <h3 id="shareModalCoupleTitle" style="font-size:1.38rem; color:var(--burgundy-dark); margin-bottom:6px;">
+        Dijital Düğün Davetiyeniz Hazır!
+      </h3>
+      <p style="font-size:0.88rem; color:var(--muted); margin-bottom:16px;">
+        Bu link doğrudan kendi sayfanıza aittir; karşı taraf tıkladığı anda ekranda hiçbir menü veya form olmadan <strong>sadece davetiyeniz otomatik olarak açılır</strong>.
+      </p>
+
+      <div class="share-link-copy-row">
+        <input type="text" id="shareGeneratedUrlInput" readonly />
+        <button type="button" class="btn btn-burgundy btn-sm" onclick="copyWeddingShareUrl()">Linki Kopyala</button>
+      </div>
+
+      <div class="share-channels-grid">
+        <a id="shareWhatsappBtn" href="#" target="_blank" rel="noopener" class="share-chan-btn whatsapp" style="grid-column: span 2; padding: 14px 18px; font-size: 0.95rem;">
+          <span>WhatsApp'tan Sadece Linki Gönder →</span>
+        </a>
+        <a id="shareOpenGuestPageBtn" href="#" target="_blank" rel="noopener" class="share-chan-btn preview">
+          <span>Davetiyeyi Aç (Önizle)</span>
+        </a>
+        <button type="button" onclick="copyWeddingShareUrl()" class="share-chan-btn">
+          <span>Linki Kopyala</span>
+        </button>
+      </div>
+
+      <div class="share-qr-row">
+        <img id="shareQrImg" src="" alt="Davetiye QR Kodu" class="share-qr-thumb" />
+        <div>
+          <strong style="display:block; font-size:0.92rem; color:var(--burgundy-dark); margin-bottom:3px;">Okutulabilir Davetiye QR Kodu</strong>
+          <small style="display:block; font-size:0.8rem; color:var(--muted); margin-bottom:8px;">
+            Okutulduğunda doğrudan sitenizdeki bu davetiyeyi açar.
+          </small>
+          <a id="shareQrDownloadBtn" href="#" download="dugun-davetiyesi-qr.png" class="btn btn-outline btn-sm">QR Kodu İndir</a>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="toast" id="toastBox">İşlem tamamlandı!</div>
+
+  <script>window.AHM_LAN_IP = {{ (lan_ip or '')|tojson }};</script>
+  {% if trigger_wheel_welcome_alert %}
+  <script>window.AUTO_ALERT_FIRST_LOGIN_WHEEL = true;</script>
+  {% endif %}
+
+  {% block scripts %}{% endblock %}
+  <script src="/static/js/app.js"></script>
+</body>
+</html>

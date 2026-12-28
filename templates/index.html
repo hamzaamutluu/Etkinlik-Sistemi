@@ -1,0 +1,676 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>AhmOrganizasyon | Modern Etkinlik &amp; Organizasyon Yönetim Platformu</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,600;0,700;1,500;1,600&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="/static/css/style.css" />
+</head>
+<body>
+
+  <!-- ======================== STICKY NAVBAR ======================== -->
+  <header class="navbar">
+    <div class="nav-inner">
+      <a href="#ust" class="brand-logo">
+        <div class="brand-mark">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none">
+            <path d="M12 2L15.5 8.5L22 12L15.5 15.5L12 22L8.5 15.5L2 12L8.5 8.5L12 2Z" fill="#DFC3A0"/>
+          </svg>
+        </div>
+        <div>
+          <div class="brand-text">Ahm<span>Organizasyon</span></div>
+          <small class="brand-sub">Etkinlik &amp; Davet Mimarisi</small>
+        </div>
+      </a>
+
+      <ul class="nav-links">
+        <li><a href="#kategoriler">6 Uzmanlık Alanı</a></li>
+        <li><a href="#paketler">Konsept &amp; Paketler</a></li>
+        <li><a href="#planlayici">Planla • Seç • Kutla</a></li>
+        <li><a href="#yonetim">Canlı Yönetim (CRUD)</a></li>
+        <li><a href="#surec">Süreç &amp; İSG</a></li>
+      </ul>
+
+      <div class="nav-cta-group">
+        <button class="btn btn-outline btn-sm" onclick="openVideoModal()">▶ Tanıtım Filmi</button>
+        <a href="#planlayici" class="btn btn-burgundy btn-sm">Etkinlik Planla →</a>
+      </div>
+    </div>
+  </header>
+
+  <!-- ======================== 1. HERO SECTION ======================== -->
+  <section class="hero-section" id="ust">
+    <div class="container hero-grid">
+      <div>
+        <div class="eyebrow">
+          <span class="dot"></span>
+          AhmOrganizasyon • Uçtan Uca Etkinlik Platformu
+        </div>
+        <h1 class="hero-title">
+          Özel günler,
+          <span class="serif-italic">özenle planlanır.</span>
+        </h1>
+        <p class="hero-lead">
+          Kurumsal zirvelerden romantik düğünlere, akademik sempozyumlardan kültür-sanat festivallerine, spor turnuvalarından dijital fuarlara kadar tüm organizasyonlarınızı tek platformda tasarlayın ve yönetin.
+        </p>
+
+        <div class="hero-pills">
+          {% for cat in categories %}
+          <a href="#kategoriler" class="hero-pill" onclick="filterPackagesBySlug('{{ cat.slug }}')">
+            <i></i> {{ cat.title }}
+          </a>
+          {% endfor %}
+        </div>
+
+        <div style="display:flex; gap:12px; flex-wrap:wrap;">
+          <a href="#planlayici" class="btn btn-burgundy">Hayalindeki Etkinliği Tasarla →</a>
+          <button class="btn btn-outline" onclick="openVideoModal()">▶ 20 sn Tanıtım Videosu</button>
+        </div>
+
+        <div class="hero-stats">
+          <div class="stat-card">
+            <strong id="kpiTotalEvents">{{ overview.total_events }}</strong>
+            <span>aktif organizasyon</span>
+          </div>
+          <div class="stat-card">
+            <strong id="kpiTotalRsvp">{{ overview.total_rsvp }}+</strong>
+            <span>onaylı LCV &amp; katılımcı</span>
+          </div>
+          <div class="stat-card">
+            <strong>6 Alan / 12 Paket</strong>
+            <span>tam kapsamlı çözüm</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Right Floating Interactive Invitation & Event Lookup UI Card -->
+      <div class="hero-ui-wrap">
+        <div class="sticker-badge">Canlı Davetiye &amp; LCV!</div>
+        <div class="floating-ui-card">
+          <div class="ui-window-bar">
+            <div class="win-dots">
+              <span style="background:#C96A7B;"></span>
+              <span style="background:#DFC3A0;"></span>
+              <span style="background:#8E6D74;"></span>
+            </div>
+            <span class="win-title">AhmOrganizasyon • Dijital Davetiye &amp; Takip</span>
+            <span class="win-pill">Canlı Sistem</span>
+          </div>
+
+          <div class="ui-card-body">
+            <div class="envelope-box">
+              <span class="envelope-hint">Mühürlü zarfa tıklayarak davetiyeyi açın / kapatın</span>
+              <div class="css-envelope open" id="heroEnvelope" onclick="this.classList.toggle('open')">
+                <div class="env-flap"></div>
+                <div class="env-letter">
+                  <span class="env-letter-cat" id="envCat">✦ Bireysel ve Sosyal Etkinlikler ✦</span>
+                  <h4 id="envTitle">Selin &amp; Mert Romantik Düğün Daveti</h4>
+                  <p id="envMeta">2027-08-24 • Tarihi Kemerli Bordo Salon • 220 Konuk</p>
+                </div>
+                <div class="env-pocket"></div>
+                <div class="env-seal">✦</div>
+              </div>
+            </div>
+
+            <label class="lookup-label" for="lookupInput">Etkinlik veya Davet Kodu Sorgula</label>
+            <div class="lookup-row">
+              <input type="text" id="lookupInput" value="AHM-204" placeholder="Örn: AHM-204" />
+              <button class="btn btn-dark" onclick="lookupEventCode()">Sorgula ›</button>
+              <button class="btn btn-burgundy" onclick="openRsvpFromLookup()">LCV Bildir</button>
+            </div>
+
+            <div class="lookup-result-bar" id="lookupStatusBar">
+              <span id="lookupStatusText">✓ Kutlamaya Hazır • Tarihi Kemerli Bordo Salon</span>
+              <span id="lookupRsvpCount" style="color:var(--burgundy-dark);">LCV: 198 / 220</span>
+            </div>
+
+            <div class="quick-codes">
+              <span>Hızlı Kodlar:</span>
+              {% for ev in events[:6] %}
+              <span class="code-chip" onclick="quickLookup('{{ ev.event_code }}')">{{ ev.event_code }}</span>
+              {% endfor %}
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ======================== 2. ALL 6 EVENT CATEGORIES ======================== -->
+  <section class="categories-section" id="kategoriler">
+    <div class="container">
+      <div class="section-head">
+        <div>
+          <div class="eyebrow"><span class="dot"></span> 6 Ana Uzmanlık Alanımız</div>
+          <h2 class="section-title" style="color:var(--burgundy-dark);">
+            Her ölçekte kusursuz,
+            <span class="serif-italic" style="color:var(--burgundy); display:block;">uçtan uca organizasyon.</span>
+          </h2>
+          <p class="section-subtitle">
+            Kurumsal zirvelerden bireysel kutlamalara, akademik kongrelerden sanatsal festivallere, spor turnuvalarından sanal fuarlara kadar tüm etkinlik türlerinde uzman kadro.
+          </p>
+        </div>
+      </div>
+
+      <div class="categories-grid">
+        {% for cat in categories %}
+        <article class="category-card">
+          <div class="cat-media">
+            <img src="{{ cat.image_url }}" alt="{{ cat.title }}" loading="lazy" />
+            <div class="cat-media-overlay"></div>
+            <span class="cat-top-badge">{{ cat.badge_text }}</span>
+            <div class="cat-media-title">
+              <h3>{{ cat.title }}</h3>
+              <span>{{ cat.short_tagline }}</span>
+            </div>
+          </div>
+          <div class="cat-content">
+            <div>
+              <p class="cat-desc">{{ cat.description }}</p>
+              <div class="sub-tags">
+                {% for ex in cat.examples %}
+                <span class="sub-tag">{{ ex }}</span>
+                {% endfor %}
+              </div>
+            </div>
+            <div class="cat-footer">
+              <span style="font-size:0.8rem; font-weight:800; color:var(--burgundy);">{{ cat.package_count }} Hazır Konsept Paketi</span>
+              <button class="btn btn-outline btn-sm" onclick="jumpToCategoryPackages('{{ cat.slug }}')">Paketleri Gör →</button>
+            </div>
+          </div>
+        </article>
+        {% endfor %}
+      </div>
+    </div>
+  </section>
+
+  <!-- ======================== 3. SIGNATURE PACKAGES CATALOG ======================== -->
+  <section class="packages-section" id="paketler">
+    <div class="container">
+      <div class="section-head">
+        <div>
+          <div class="eyebrow on-dark"><span class="dot"></span> AhmOrganizasyon İmza Katalog</div>
+          <h2 class="section-title">
+            Düğünlerden kongrelere,
+            <span class="serif-italic" style="color:var(--champagne); display:block;">turnuvalardan dijital fuarlara.</span>
+          </h2>
+        </div>
+      </div>
+
+      <div class="filter-bar" id="packageFilterBar">
+        <button class="filter-btn active" data-slug="all" onclick="filterPackagesBySlug('all', this)">Tümü ({{ packages|length }})</button>
+        {% for cat in categories %}
+        <button class="filter-btn" data-slug="{{ cat.slug }}" onclick="filterPackagesBySlug('{{ cat.slug }}', this)">{{ cat.title }}</button>
+        {% endfor %}
+      </div>
+
+      <div class="packages-grid" id="packagesGrid">
+        {% for pkg in packages %}
+        <article class="pkg-card" data-cat="{{ pkg.category_slug }}">
+          <div class="pkg-img">
+            <img src="{{ pkg.image_url }}" alt="{{ pkg.name }}" loading="lazy" />
+            <span class="pkg-badge">{{ pkg.badge_text }}</span>
+            <span class="pkg-cap-badge">{{ pkg.min_guests }} – {{ pkg.max_guests }} Kişi</span>
+          </div>
+          <div class="pkg-body">
+            <div>
+              <div class="pkg-cat-label">{{ pkg.category_title }}</div>
+              <h3>{{ pkg.name }}</h3>
+              <div class="pkg-venue">📍 {{ pkg.venue_type }}</div>
+              <p class="pkg-desc">{{ pkg.description }}</p>
+              <div class="pkg-features">
+                {% for feat in pkg.features %}
+                <span class="pkg-feat">✓ {{ feat }}</span>
+                {% endfor %}
+              </div>
+            </div>
+            <div class="pkg-price-row">
+              <div class="pkg-price">
+                <strong>{{ "{:,.0f}".format(pkg.base_price).replace(",", ".") }} ₺</strong>
+                <small>+ {{ pkg.per_guest_price }} ₺ / katılımcı</small>
+              </div>
+              <button
+                class="btn btn-burgundy btn-sm"
+                onclick='selectPackageForPlanner({{ pkg.id }}, {{ pkg.category_id }}, "{{ pkg.category_slug }}", {{ pkg.name|tojson }}, {{ pkg.venue_type|tojson }}, {{ pkg.base_price }}, {{ pkg.per_guest_price }}, {{ pkg.min_guests }})'>
+                Paketi Seç →
+              </button>
+            </div>
+          </div>
+        </article>
+        {% endfor %}
+      </div>
+    </div>
+  </section>
+
+  <!-- ======================== 4. 3-STEP SMART PLANNER & QUOTE ENGINE ======================== -->
+  <section class="planner-section" id="planlayici">
+    <div class="container">
+      <div class="section-head">
+        <div>
+          <div class="eyebrow"><span class="dot"></span> Akıllı Etkinlik &amp; Bütçe Algoritması</div>
+          <h2 class="section-title" style="color:var(--burgundy-dark);">
+            Planla. Seç. <span class="serif-italic" style="color:var(--burgundy);">Kutla.</span>
+          </h2>
+          <p class="section-subtitle">
+            Etkinlik kategorinizi, katılımcı kapasitenizi ve teknik/tasarım detaylarınızı seçin; algoritmamız anlık bütçe kırılımını hesaplasın ve kaydınızı benzersiz takip koduyla veritabanına işlesin.
+          </p>
+        </div>
+      </div>
+
+      <div class="timeline-track">
+        <div class="t-step active">01 • Kategorini &amp; Paketini Planla</div>
+        <div class="t-line"></div>
+        <div class="t-step active">02 • Detayları &amp; Kapasiteyi Seç</div>
+        <div class="t-line"></div>
+        <div class="t-step">03 • Kaydet &amp; Kutla ★</div>
+      </div>
+
+      <div class="planner-layout">
+        <form class="planner-form-card" id="createEventForm" onsubmit="submitNewEvent(event)">
+          <div class="field">
+            <label>1. Etkinlik Kategorisi</label>
+            <div class="cat-selector-pills" id="plannerCatPills">
+              {% for cat in categories %}
+              <button
+                type="button"
+                class="cat-sel-btn {% if loop.first %}active{% endif %}"
+                data-cat-id="{{ cat.id }}"
+                data-cat-slug="{{ cat.slug }}"
+                data-cat-title="{{ cat.title }}"
+                onclick="setPlannerCategory({{ cat.id }}, '{{ cat.slug }}', '{{ cat.title }}', this)">
+                {{ cat.title }}
+              </button>
+              {% endfor %}
+            </div>
+          </div>
+
+          <div class="form-grid-2">
+            <div class="field">
+              <label for="plannerPackageSelect">2. Hazır Konsept Paketi</label>
+              <select id="plannerPackageSelect" onchange="onPackageDropdownChange()"></select>
+            </div>
+            <div class="field">
+              <label for="evDate">3. Planlanan Etkinlik Tarihi</label>
+              <input type="date" id="evDate" value="2027-10-15" required />
+            </div>
+          </div>
+
+          <div class="form-grid-2">
+            <div class="field">
+              <label for="evTitle">4. Etkinlik Başlığı / Adı *</label>
+              <input type="text" id="evTitle" placeholder="Örn: 2027 Yıllık Teknoloji Zirvesi veya Zeynep & Can Düğünü" required />
+            </div>
+            <div class="field">
+              <label for="evVenue">5. Mekan / Platform Tercihi</label>
+              <input type="text" id="evVenue" placeholder="Örn: Grand Bordo Kongre & Balo Salonu" required />
+            </div>
+          </div>
+
+          <div class="field">
+            <label for="evGuestsRange">
+              6. Katılımcı / Davetli Kapasitesi:
+              <strong id="evGuestsDisplay" style="color:var(--burgundy); font-size:1.02rem;">200 Kişi</strong>
+              <small style="color:var(--muted); font-weight:600; margin-left:8px;">(300+ kişide otomatik %10 ölçek indirimi uygulanır)</small>
+            </label>
+            <input
+              type="range"
+              id="evGuestsRange"
+              min="20"
+              max="2000"
+              step="10"
+              value="200"
+              style="width:100%; accent-color:var(--burgundy);"
+              oninput="onGuestSliderChange(this.value)" />
+          </div>
+
+          <div class="field">
+            <label>7. Ek Tasarım &amp; Teknik Prodüksiyon Hizmetleri</label>
+            <div class="addons-grid" id="plannerAddonsGrid">
+              {% for addon_name, addon_price in overview.addon_catalog.items() %}
+              <label class="addon-box">
+                <span class="addon-left">
+                  <input
+                    type="checkbox"
+                    value="{{ addon_name }}"
+                    {% if loop.index <= 2 %}checked{% endif %}
+                    onchange="recalculateQuote()" />
+                  <span>{{ addon_name }}</span>
+                </span>
+                <span class="addon-price">+{{ "{:,.0f}".format(addon_price).replace(",", ".") }} ₺</span>
+              </label>
+              {% endfor %}
+            </div>
+          </div>
+
+          <div class="form-grid-2">
+            <div class="field">
+              <label for="evOrgName">8. Organizasyon Sahibi / Yetkili Ad Soyad *</label>
+              <input type="text" id="evOrgName" placeholder="Adınız Soyadınız" required />
+            </div>
+            <div class="field">
+              <label for="evOrgPhone">9. İletişim Telefonu &amp; E-posta</label>
+              <input type="text" id="evOrgPhone" placeholder="0532 000 00 00 • ad@sirket.com" required />
+            </div>
+          </div>
+
+          <div class="field" style="margin-bottom:0;">
+            <label for="evNotes">10. Özel Konsept &amp; Organizasyon Notları</label>
+            <textarea id="evNotes" rows="2" placeholder="Sahne düzeni, menü hassasiyeti, konuşmacı sayısı veya özel talepleriniz..."></textarea>
+          </div>
+        </form>
+
+        <!-- Right Sticky Live Algorithmic Quote Card -->
+        <aside class="quote-card">
+          <div class="eyebrow on-dark" style="margin-bottom:12px;"><span class="dot"></span> Canlı Algoritmik Teklif</div>
+          <h3 id="quoteCatTitle">Kurumsal Etkinlikler</h3>
+          <p id="quotePkgName" style="font-size:0.86rem; color:rgba(250,246,240,0.75);">Küresel Ürün Lansmanı &amp; Basın Galası</p>
+
+          <div class="quote-lines">
+            <div class="q-row">
+              <span>Paket Taban Hizmet Bedeli</span>
+              <strong id="qBasePrice">145.000 ₺</strong>
+            </div>
+            <div class="q-row">
+              <span id="qGuestLabel">Katılımcı Maliyeti (200 Kişi)</span>
+              <strong id="qGuestCost">190.000 ₺</strong>
+            </div>
+            <div class="q-row discount" id="qDiscountRow" style="display:none;">
+              <span>300+ Kişi Ölçek Avantajı (%10)</span>
+              <strong id="qDiscountVal">-0 ₺</strong>
+            </div>
+            <div class="q-row">
+              <span>Ek Prodüksiyon &amp; Tasarım</span>
+              <strong id="qAddonsCost">42.500 ₺</strong>
+            </div>
+          </div>
+
+          <div class="quote-total-box">
+            <span>Tahmini Toplam Bütçe</span>
+            <strong id="qTotalBudget">377.500 ₺</strong>
+          </div>
+
+          <button type="submit" form="createEventForm" class="btn btn-champagne" style="width:100%; font-size:1rem; padding:15px 24px;">
+            Etkinliği Oluştur &amp; Kaydet →
+          </button>
+          <p style="font-size:0.76rem; color:rgba(250,246,240,0.65); text-align:center; margin-top:12px;">
+            Kaydedildiğinde otomatik <strong>AHM-XXX</strong> takip kodu üretilir ve aşağıdaki canlı yönetim tablosuna eklenir.
+          </p>
+        </aside>
+      </div>
+    </div>
+  </section>
+
+  <!-- ======================== 5. LIVE CRUD MANAGEMENT DASHBOARD ======================== -->
+  <section class="crud-section" id="yonetim">
+    <div class="container">
+      <div class="section-head">
+        <div>
+          <div class="eyebrow on-dark"><span class="dot"></span> Canlı Veri Tabanı &amp; LCV Yönetim Paneli (CRUD)</div>
+          <h2 class="section-title">
+            Tüm organizasyonlar,
+            <span class="serif-italic" style="color:var(--champagne); display:block;">tek ekranda kontrol altında.</span>
+          </h2>
+        </div>
+        <a href="#planlayici" class="btn btn-champagne">+ Yeni Etkinlik Ekle</a>
+      </div>
+
+      <div class="crud-panel">
+        <div class="crud-toolbar">
+          <div class="status-pills" id="crudStatusPills">
+            <button class="st-pill active" data-status="all" onclick="setCrudStatusFilter('all', this)">Tümü</button>
+            <button class="st-pill" data-status="Planlamada" onclick="setCrudStatusFilter('Planlamada', this)">Planlamada</button>
+            <button class="st-pill" data-status="Mekan Onaylı" onclick="setCrudStatusFilter('Mekan Onaylı', this)">Mekan Onaylı</button>
+            <button class="st-pill" data-status="Kutlamaya Hazır" onclick="setCrudStatusFilter('Kutlamaya Hazır', this)">Kutlamaya Hazır</button>
+            <button class="st-pill" data-status="Tamamlandı" onclick="setCrudStatusFilter('Tamamlandı', this)">Tamamlandı</button>
+          </div>
+
+          <div class="crud-controls-right">
+            <select id="crudCatFilter" onchange="refreshEventsTable()">
+              <option value="all">Tüm Kategoriler (6)</option>
+              {% for cat in categories %}
+              <option value="{{ cat.slug }}">{{ cat.title }}</option>
+              {% endfor %}
+            </select>
+            <input type="text" id="crudSearchInput" placeholder="Kod, başlık, mekan veya kişi ara..." oninput="refreshEventsTable()" />
+          </div>
+        </div>
+
+        <div class="table-wrap">
+          <table class="crud-table">
+            <thead>
+              <tr>
+                <th>Takip Kodu</th>
+                <th>Kategori</th>
+                <th>Etkinlik &amp; Mekan</th>
+                <th>Tarih &amp; Yetkili</th>
+                <th>LCV / Kapasite</th>
+                <th>Tahmini Bütçe</th>
+                <th>Durum</th>
+                <th>İşlemler (CRUD)</th>
+              </tr>
+            </thead>
+            <tbody id="eventsTableBody"></tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ======================== 6. WORKFLOW, ISG & QUALITY STANDARDS ======================== -->
+  <section class="standards-section" id="surec">
+    <div class="container">
+      <div class="section-head">
+        <div>
+          <div class="eyebrow"><span class="dot"></span> İş Akışı, İSG ve Kalite Güvencesi</div>
+          <h2 class="section-title" style="color:var(--burgundy-dark);">
+            Hayalindeki etkinliği
+            <span class="serif-italic" style="color:var(--burgundy); display:block;">birlikte tasarlayalım.</span>
+          </h2>
+        </div>
+      </div>
+
+      <div class="standards-grid">
+        <div class="std-card">
+          <span class="std-num">01</span>
+          <h4>İhtiyaç &amp; Konsept Analizi</h4>
+          <p>Kurumsal, akademik, sosyal veya dijital etkinliğinizin hedef kitlesine uygun mekan, akış ve bütçe mimarisini çıkarıyoruz.</p>
+        </div>
+        <div class="std-card">
+          <span class="std-num">02</span>
+          <h4>Sahne, Çiçek &amp; Dijital Tasarım</h4>
+          <p>Mühürlü davetiyelerden 3B sanal fuar stantlarına, bordo-kırık beyaz masa tasarımlarından LED sahne kurulumuna kadar tüm görsel kimliği üretiyoruz.</p>
+        </div>
+        <div class="std-card">
+          <span class="std-num">03</span>
+          <h4>İSG &amp; Teknik Güvenlik Standartları</h4>
+          <p>Kalabalık yönetimi, sahne truss ve elektrik yük sertifikasyonu, acil çıkış planlaması ve gıda hijyeni süreçlerini İSG mevzuatına tam uyumlu yönetiyoruz.</p>
+        </div>
+        <div class="std-card">
+          <span class="std-num">04</span>
+          <h4>Canlı LCV &amp; Saha Koordinasyonu</h4>
+          <p>QR kodlu giriş kontrolü, anlık LCV katılımcı takibi, reji yönetimi ve etkinlik sonrası memnuniyet raporlamasıyla sıfır hata hedefliyoruz.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ======================== FOOTER ======================== -->
+  <footer class="site-footer">
+    <div class="container">
+      <div class="footer-grid">
+        <div class="footer-col">
+          <div style="display:flex; align-items:center; gap:12px; margin-bottom:14px;">
+            <div class="brand-mark">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none">
+                <path d="M12 2L15.5 8.5L22 12L15.5 15.5L12 22L8.5 15.5L2 12L8.5 8.5L12 2Z" fill="#DFC3A0"/>
+              </svg>
+            </div>
+            <strong style="font-size:1.25rem; color:var(--off-white);">Ahm<span style="color:var(--champagne);">Organizasyon</span></strong>
+          </div>
+          <p style="font-size:0.88rem; color:rgba(250,246,240,0.72); max-width:320px;">
+            Özel günler, özenle planlanır. Kurumsal, sosyal, akademik, sanatsal, spor ve dijital etkinliklerde Türkiye'nin bütünleşik organizasyon platformu.
+          </p>
+        </div>
+
+        <div class="footer-col">
+          <h5>Etkinlik Kategorileri</h5>
+          <ul>
+            {% for cat in categories %}
+            <li><a href="#paketler" onclick="filterPackagesBySlug('{{ cat.slug }}')">{{ cat.title }}</a></li>
+            {% endfor %}
+          </ul>
+        </div>
+
+        <div class="footer-col">
+          <h5>Platform Modülleri</h5>
+          <ul>
+            <li><a href="#ust">Dijital Davetiye &amp; Kod Sorgulama</a></li>
+            <li><a href="#paketler">12 İmza Organizasyon Paketi</a></li>
+            <li><a href="#planlayici">Algoritmik Teklif &amp; Planlayıcı</a></li>
+            <li><a href="#yonetim">Canlı Etkinlik &amp; LCV Paneli</a></li>
+          </ul>
+        </div>
+
+        <div class="footer-col">
+          <h5>İletişim &amp; Merkez</h5>
+          <ul>
+            <li><a href="#planlayici">📍 Levent Organizasyon Kampüsü, İstanbul</a></li>
+            <li><a href="#planlayici">📞 0850 246 00 00</a></li>
+            <li><a href="#planlayici">✉️ iletisim@ahmorganizasyon.com</a></li>
+            <li><a href="javascript:void(0)" onclick="openVideoModal()">▶ Tanıtım Filmini İzle</a></li>
+          </ul>
+        </div>
+      </div>
+
+      <div class="footer-bottom">
+        <span>© 2026–2027 AhmOrganizasyon. Tüm hakları saklıdır.</span>
+        <span>Clean Code Mimarisi • Flask REST API + SQLite İlişkisel Veri Tabanı</span>
+      </div>
+    </div>
+  </footer>
+
+  <!-- ======================== MODAL 1: EVENT DETAILS & LIVE RSVP ======================== -->
+  <div class="modal-backdrop" id="rsvpModal">
+    <div class="modal-card">
+      <button class="modal-close" onclick="closeModal('rsvpModal')">✕</button>
+      <div class="eyebrow"><span class="dot"></span> Etkinlik Detayı &amp; Canlı LCV Kaydı</div>
+      <h3 id="rsvpModalTitle" style="font-size:1.45rem; color:var(--burgundy-dark); margin-bottom:6px;">Etkinlik Başlığı</h3>
+      <p id="rsvpModalMeta" style="font-size:0.9rem; color:var(--muted); margin-bottom:18px;"></p>
+
+      <div style="background:var(--off-white); border:1px solid var(--border); border-radius:16px; padding:16px; margin-bottom:20px;">
+        <div style="display:flex; justify-content:space-between; font-size:0.88rem; margin-bottom:6px;">
+          <span><strong>Organizatör:</strong> <span id="rsvpModalOrg"></span></span>
+          <span><strong>Tahmini Bütçe:</strong> <span id="rsvpModalBudget" style="color:var(--burgundy); font-weight:800;"></span></span>
+        </div>
+        <div style="font-size:0.85rem; color:var(--muted);">
+          <strong>Seçili Hizmetler:</strong> <span id="rsvpModalAddons"></span>
+        </div>
+        <div style="font-size:0.85rem; color:var(--muted); margin-top:4px;">
+          <strong>Notlar:</strong> <span id="rsvpModalNotes"></span>
+        </div>
+      </div>
+
+      <h4 style="font-size:1.02rem; color:var(--burgundy-dark); margin-bottom:10px;">Yeni LCV / Katılımcı Ekle</h4>
+      <form id="rsvpForm" onsubmit="submitRsvpGuest(event)" style="margin-bottom:22px;">
+        <input type="hidden" id="rsvpEventCode" />
+        <div class="form-grid-2">
+          <div class="field" style="margin-bottom:10px;">
+            <input type="text" id="guestName" placeholder="Katılımcı Ad Soyad *" required />
+          </div>
+          <div class="field" style="margin-bottom:10px;">
+            <input type="email" id="guestEmail" placeholder="E-posta Adresi" required />
+          </div>
+        </div>
+        <div class="form-grid-2">
+          <div class="field" style="margin-bottom:10px;">
+            <input type="number" id="guestCount" min="1" max="10" value="1" placeholder="Kişi Sayısı" required />
+          </div>
+          <div class="field" style="margin-bottom:10px;">
+            <input type="text" id="guestNote" placeholder="Not (Menü tercihi, unvan vb.)" />
+          </div>
+        </div>
+        <button type="submit" class="btn btn-burgundy btn-sm">Katılımcıyı Kaydet &amp; LCV Güncelle →</button>
+      </form>
+
+      <h4 style="font-size:0.96rem; color:var(--burgundy-dark); margin-bottom:8px;">Kayıtlı Davetliler / Katılımcılar</h4>
+      <div id="rsvpGuestList" style="display:grid; gap:8px; max-height:180px; overflow-y:auto;"></div>
+    </div>
+  </div>
+
+  <!-- ======================== MODAL 2: EDIT EVENT (CRUD UPDATE) ======================== -->
+  <div class="modal-backdrop" id="editModal">
+    <div class="modal-card">
+      <button class="modal-close" onclick="closeModal('editModal')">✕</button>
+      <div class="eyebrow"><span class="dot"></span> Organizasyon Güncelle (CRUD Update)</div>
+      <h3 style="font-size:1.38rem; color:var(--burgundy-dark); margin-bottom:16px;">Etkinlik Bilgilerini Düzenle</h3>
+
+      <form id="editEventForm" onsubmit="submitEditEvent(event)">
+        <input type="hidden" id="editEvId" />
+        <div class="field">
+          <label>Etkinlik Başlığı</label>
+          <input type="text" id="editEvTitle" required />
+        </div>
+        <div class="form-grid-2">
+          <div class="field">
+            <label>Mekan / Platform</label>
+            <input type="text" id="editEvVenue" required />
+          </div>
+          <div class="field">
+            <label>Etkinlik Tarihi</label>
+            <input type="date" id="editEvDate" required />
+          </div>
+        </div>
+        <div class="form-grid-2">
+          <div class="field">
+            <label>Toplam Kapasite</label>
+            <input type="number" id="editEvCap" min="10" max="5000" required />
+          </div>
+          <div class="field">
+            <label>Onaylı LCV Sayısı</label>
+            <input type="number" id="editEvRsvp" min="0" max="5000" required />
+          </div>
+        </div>
+        <div class="field">
+          <label>Organizasyon Durumu</label>
+          <select id="editEvStatus">
+            <option value="Planlamada">Planlamada</option>
+            <option value="Mekan Onaylı">Mekan Onaylı</option>
+            <option value="Kutlamaya Hazır">Kutlamaya Hazır</option>
+            <option value="Tamamlandı">Tamamlandı</option>
+          </select>
+        </div>
+        <div class="field">
+          <label>Organizasyon Notları</label>
+          <textarea id="editEvNotes" rows="2"></textarea>
+        </div>
+        <div style="display:flex; justify-content:flex-end; gap:10px;">
+          <button type="button" class="btn btn-outline" onclick="closeModal('editModal')">İptal</button>
+          <button type="submit" class="btn btn-burgundy">Değişiklikleri Kaydet ✓</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- ======================== MODAL 3: 20s PROMO VIDEO PLAYER ======================== -->
+  <div class="modal-backdrop" id="videoModal">
+    <div class="modal-card wide" style="background:var(--burgundy-dark); color:var(--off-white);">
+      <button class="modal-close" onclick="closeVideoModal()">✕</button>
+      <div class="eyebrow on-dark" style="margin-bottom:10px;"><span class="dot"></span> AhmOrganizasyon Tanıtım Filmi (16:9 • 60 FPS)</div>
+      <video id="promoVideoPlayer" controls preload="none" style="width:100%; border-radius:16px; border:1px solid rgba(223,195,160,0.3); background:#000;">
+        <source src="/static/video/tanitim.mp4" type="video/mp4" />
+      </video>
+    </div>
+  </div>
+
+  <div class="toast" id="toastBox">İşlem tamamlandı!</div>
+
+  <script>
+    window.INITIAL_PACKAGES = {{ packages|tojson }};
+    window.INITIAL_EVENTS = {{ events|tojson }};
+  </script>
+  <script src="/static/js/app.js"></script>
+</body>
+</html>

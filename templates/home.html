@@ -1,0 +1,211 @@
+{% extends "base.html" %}
+{% block title %}AhmOrganizasyon | Düğün, Mezuniyet, Doğum Günü, Yemek &amp; Kurumsal Organizasyon{% endblock %}
+
+{% block content %}
+  <!-- ======================== 1. CALM, SPACIOUS HERO ======================== -->
+  <section class="hero-section" style="padding-top:52px; padding-bottom:76px;">
+    <div class="container hero-grid">
+      <div>
+        <h1 class="hero-title" style="margin-bottom:18px;">
+          Özel günler,
+          <span class="serif-italic">özenle planlanır.</span>
+        </h1>
+        <p class="hero-lead" style="margin-bottom:30px;">
+          Düğün, mezuniyet, doğum günü, gala yemeği, evlilik teklifi ve kurumsal etkinliklerinizi tek ekranda karmaşa olmadan seçin; kişi sayısına göre fiyatınızı saniyeler içinde hesaplayın ve dijital davetiyenizi oluşturun.
+        </p>
+
+        <div style="display:flex; gap:14px; flex-wrap:wrap; margin-bottom:36px;">
+          <a href="/planla" class="btn btn-burgundy" style="padding:14px 28px; font-size:0.98rem;">Fiyat &amp; Kişi Sayısı Hesapla →</a>
+          <a href="#dijital-dugun-davetiyesi" class="btn btn-outline" style="padding:14px 24px; font-size:0.98rem;">♥ Dijital Düğün Davetiyesi Oluştur</a>
+          <button type="button" class="btn btn-outline" onclick="openVideoModal()">▶ Tanıtım Filmi</button>
+        </div>
+
+        <div class="hero-stats">
+          <div class="stat-card">
+            <strong>9 Kategori</strong>
+            <span>özel etkinlik alanı</span>
+          </div>
+          <div class="stat-card">
+            <strong>28 Paket</strong>
+            <span>şeffaf fiyatlı konsept</span>
+          </div>
+          <div class="stat-card">
+            <strong>Anlık</strong>
+            <span>masa &amp; bütçe hesabı</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Right: Hover-Animated Envelope Digital Wedding Invitation Preview -->
+      {% set hw_bride = initial_wedding.bride_name if initial_wedding else 'Selin' %}
+      {% set hw_groom = initial_wedding.groom_name if initial_wedding else 'Mert' %}
+      {% set hw_date = initial_wedding.wedding_date_text if initial_wedding else '24 Ağustos 2027 • Saat 19:30' %}
+      {% set hw_venue = initial_wedding.venue_name if initial_wedding else 'Tarihi Kemerli Bordo Düğün Salonu' %}
+      {% set hw_msg = initial_wedding.message_text if initial_wedding else 'Hayatımızın en mutlu gününü sevdiklerimizle paylaşmaktan onur duyarız.' %}
+      {% set hw_theme = initial_wedding.theme_key if initial_wedding else 'ivory' %}
+      {% set hw_visual = initial_wedding.visual_key if initial_wedding else 'wedding' %}
+      <div style="display:flex; flex-direction:column; align-items:center;">
+        <div
+          class="spin-envelope-stage"
+          id="heroWeddingEnvelopeScene"
+          onmouseenter="playSpinEnvelope('heroWeddingEnvelopeScene')"
+          onclick="toggleSpinEnvelope('heroWeddingEnvelopeScene')"
+          title="İmleci zarfın üzerine getirin veya tıklayın">
+
+          <div class="white-radiance-wrap" aria-hidden="true">
+            <div class="white-core-burst"></div>
+            <div class="white-light-rays"></div>
+            <span class="w-sparkle sp-1">✦</span>
+            <span class="w-sparkle sp-2">✦</span>
+            <span class="w-sparkle sp-3">✧</span>
+            <span class="w-sparkle sp-4">✦</span>
+            <span class="w-sparkle sp-5">✦</span>
+            <span class="w-sparkle sp-6">✧</span>
+          </div>
+          <div class="spin-env-back"></div>
+
+          <div class="lux-wedding-card spin-card theme-{{ hw_theme }} {% if hw_visual == 'minimal' %}minimal-mode{% endif %} js-wed-card">
+            <div class="digital-inv-inner-frame"></div>
+            <div class="wed-card-visual {% if hw_visual == 'minimal' %}is-minimal{% endif %} js-wed-visual-box">
+              <img
+                src="{% if hw_visual == 'rings' %}/static/images/invitation.jpg{% elif hw_visual == 'ballroom' %}/static/images/gala_dinner.jpg{% else %}/static/images/social_wedding.jpg{% endif %}"
+                alt="Düğün Konsept Görseli"
+                class="wed-banner-photo js-wed-photo" />
+            </div>
+            <div class="wed-floating-crest" aria-hidden="true">
+              <svg viewBox="0 0 64 64" width="44" height="44">
+                <circle cx="32" cy="32" r="30" fill="#FAF5EE" stroke="#C9AA7A" stroke-width="2"/>
+                <circle cx="26" cy="33" r="10" fill="none" stroke="#8E1C36" stroke-width="2.6"/>
+                <circle cx="38" cy="33" r="10" fill="none" stroke="#C9AA7A" stroke-width="2.6"/>
+                <path d="M32 17 L34.5 21 L32 23 L29.5 21 Z" fill="#8E1C36"/>
+              </svg>
+            </div>
+            <div class="wed-eyebrow">ÖZEL DİJİTAL DÜĞÜN DAVETİYESİ</div>
+            <div class="wed-couple-row">
+              <span class="js-wed-bride">{{ hw_bride }}</span>
+              <span class="inv-heart-badge">♥</span>
+              <span class="js-wed-groom">{{ hw_groom }}</span>
+            </div>
+            <p class="wed-msg-line js-wed-msg">{{ hw_msg }}</p>
+            <div class="wed-date-badge js-wed-date">{{ hw_date }}</div>
+            <div class="wed-venue-text">📍 <span class="js-wed-venue">{{ hw_venue }}</span></div>
+          </div>
+
+          <div class="spin-env-pocket">
+            <div class="spin-env-label">
+              <strong class="js-wed-couple-preview">{{ hw_bride }} ♥ {{ hw_groom }}</strong>
+              <span>KIRMIZI KURDELELİ DAVETİYE • İMLECİ ÜZERİNE GETİRİN</span>
+            </div>
+          </div>
+
+          <div class="spin-env-flap"></div>
+
+          <div class="red-ribbon-wrap" aria-hidden="true">
+            <div class="ribbon-band-left"></div>
+            <div class="ribbon-band-right"></div>
+            <div class="ribbon-bow">
+              <span class="ribbon-loop-left"></span>
+              <span class="ribbon-loop-right"></span>
+              <span class="ribbon-tail-left"></span>
+              <span class="ribbon-tail-right"></span>
+              <span class="ribbon-knot"></span>
+            </div>
+          </div>
+        </div>
+
+        <div style="display:flex; gap:10px; flex-wrap:wrap; justify-content:center; margin-top:8px;">
+          <button type="button" class="btn btn-outline btn-sm" onclick="replaySpinEnvelope('heroWeddingEnvelopeScene')">
+            ▶ Zarfı Aç / Tekrar İzle
+          </button>
+          <a href="#dijital-dugun-davetiyesi" class="btn btn-burgundy btn-sm">
+            ♥ Kendi İsimlerinizle Tasarlayın ↓
+          </a>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ======================== 2. CLEAN BUTTON-BASED EVENT EXPLORER ======================== -->
+  <section style="background:var(--warm-cream); border-top:1px solid var(--border); padding-top:72px; padding-bottom:84px;" id="etkinlik-secici">
+    <div class="container">
+      <div style="margin-bottom:26px;">
+        <h2 class="section-title" style="color:var(--burgundy-dark); font-size:clamp(1.9rem, 3.2vw, 2.75rem);">
+          Hangi etkinliği <span class="serif-italic" style="color:var(--burgundy);">planlıyorsunuz?</span>
+        </h2>
+        <p style="color:var(--muted); margin-top:6px;">
+          Butona tıkladığınızda yalnızca seçtiğiniz organizasyon türüne ait paketler sade bir görünümle listelenir.
+        </p>
+      </div>
+
+      <!-- Clean Single Pill Bar for All 9 Categories -->
+      <div class="clean-pill-bar">
+        {% for cat in categories %}
+        <button
+          type="button"
+          class="topic-switch-btn {% if loop.first %}active{% endif %}"
+          data-topic-btn="{{ cat.slug }}"
+          onclick="activateHomeTopic('{{ cat.slug }}')">
+          {{ cat.title }}
+        </button>
+        {% endfor %}
+      </div>
+
+      <!-- Clean Topic Panels (Only 1 visible at a time!) -->
+      {% for cat in categories %}
+      <div class="topic-panel {% if loop.first %}active{% endif %}" id="home-topic-{{ cat.slug }}">
+        <div class="calm-category-header">
+          <div>
+            <h3>{{ cat.title }}</h3>
+            <p>{{ cat.description }}</p>
+          </div>
+          <div style="display:flex; gap:10px; flex-wrap:wrap;">
+            {% if cat.slug == 'dugun-nisan' %}
+            <a href="#dijital-dugun-davetiyesi" class="btn btn-outline btn-sm">♥ Dijital Düğün Davetiyesi Bölümü ↓</a>
+            {% endif %}
+            <a href="/kategori/{{ cat.slug }}" class="btn btn-outline btn-sm">Tüm Alt Türleri Gör ({{ cat.examples|length }})</a>
+            <a href="/planla?kategori={{ cat.slug }}" class="btn btn-burgundy btn-sm">Bu Alanda Fiyat Hesapla →</a>
+          </div>
+        </div>
+
+        <div class="packages-grid">
+          {% for pkg in packages if pkg.category_slug == cat.slug %}
+          <article class="calm-pkg-card">
+            <div class="calm-pkg-img">
+              <img src="{{ pkg.image_url }}" alt="{{ pkg.name }}" loading="lazy" />
+              <span class="pkg-cap-badge">{{ pkg.min_guests }} – {{ pkg.max_guests }} Kişi</span>
+            </div>
+            <div class="calm-pkg-body">
+              <div>
+                <div class="calm-pkg-meta">
+                  <span>{{ pkg.badge_text }}</span>
+                  <span>📍 {{ pkg.venue_type }}</span>
+                </div>
+                <h4>{{ pkg.name }}</h4>
+                <p>{{ pkg.description }}</p>
+                <ul class="calm-bullets">
+                  {% for feat in pkg.features[:3] %}
+                  <li>{{ feat }}</li>
+                  {% endfor %}
+                </ul>
+              </div>
+              <div class="pkg-price-row">
+                <div class="pkg-price">
+                  <strong>{{ "{:,.0f}".format(pkg.base_price).replace(",", ".") }} ₺</strong>
+                  <small>+ {{ pkg.per_guest_price }} ₺ / kişi başı</small>
+                </div>
+                <a href="/planla?kategori={{ cat.slug }}&amp;package_id={{ pkg.id }}" class="btn btn-burgundy btn-sm">
+                  Fiyat Hesapla →
+                </a>
+              </div>
+            </div>
+          </article>
+          {% endfor %}
+        </div>
+      </div>
+      {% endfor %}
+    </div>
+  </section>
+
+  <!-- ======================== 3. INTERACTIVE DIGITAL WEDDING INVITATION STUDIO ======================== -->
+  {% include "_wedding_studio.html" %}
+{% endblock %}

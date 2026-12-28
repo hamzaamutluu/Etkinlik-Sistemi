@@ -1,0 +1,77 @@
+{% extends "base.html" %}
+{% block title %}Konsept &amp; Paketler (24 Paket) | AhmOrganizasyon{% endblock %}
+
+{% block content %}
+  <div class="page-banner">
+    <div class="container">
+      <div class="breadcrumb"><a href="/">Ana Sayfa</a> <span>›</span> <span>Konsept &amp; Paketler</span></div>
+      <h1 class="section-title">
+        Konsept ve Paket <span class="serif-italic" style="color:var(--champagne);">Kataloğu.</span>
+      </h1>
+      <p style="color:rgba(250,246,240,0.8); max-width:640px; margin-top:10px;">
+        Aşağıdaki kategori butonlarına tıklayarak yalnızca seçtiğiniz organizasyon alanına ait paketleri görüntüleyin.
+      </p>
+    </div>
+  </div>
+
+  <section style="background:var(--off-white); padding-top:52px;">
+    <div class="container">
+      <!-- Interactive Category Buttons (Defaults to selected_slug so only one section shows cleanly!) -->
+      <div class="topic-btn-row" id="packageFilterBar" style="margin-bottom:34px;">
+        {% for cat in categories %}
+        <button
+          type="button"
+          class="topic-switch-btn {% if selected_slug == cat.slug %}active{% endif %}"
+          data-slug="{{ cat.slug }}"
+          onclick="filterPackagesBySlug('{{ cat.slug }}', this)">
+          {{ cat.title }}
+        </button>
+        {% endfor %}
+        <button
+          type="button"
+          class="topic-switch-btn secondary {% if selected_slug == 'all' %}active{% endif %}"
+          data-slug="all"
+          onclick="filterPackagesBySlug('all', this)">
+          Tümünü Göster ({{ packages|length }})
+        </button>
+      </div>
+
+      <div class="packages-grid" id="packagesGrid">
+        {% for pkg in packages %}
+        <article
+          class="pkg-card"
+          data-cat="{{ pkg.category_slug }}"
+          style="box-shadow:var(--shadow-sm); border:1.5px solid var(--border); display:{{ 'flex' if (selected_slug == 'all' or pkg.category_slug == selected_slug) else 'none' }};">
+          <div class="pkg-img">
+            <img src="{{ pkg.image_url }}" alt="{{ pkg.name }}" loading="lazy" />
+            <span class="pkg-badge">{{ pkg.badge_text }}</span>
+            <span class="pkg-cap-badge">{{ pkg.min_guests }} – {{ pkg.max_guests }} Kişi</span>
+          </div>
+          <div class="pkg-body">
+            <div>
+              <div class="pkg-cat-label">{{ pkg.category_title }}</div>
+              <h3>{{ pkg.name }}</h3>
+              <div class="pkg-venue">📍 {{ pkg.venue_type }}</div>
+              <p class="pkg-desc">{{ pkg.description }}</p>
+              <div class="pkg-features">
+                {% for feat in pkg.features %}
+                <span class="pkg-feat">✓ {{ feat }}</span>
+                {% endfor %}
+              </div>
+            </div>
+            <div class="pkg-price-row">
+              <div class="pkg-price">
+                <strong>{{ "{:,.0f}".format(pkg.base_price).replace(",", ".") }} ₺</strong>
+                <small>+ {{ pkg.per_guest_price }} ₺ / katılımcı</small>
+              </div>
+              <a href="/planla?kategori={{ pkg.category_slug }}&amp;package_id={{ pkg.id }}" class="btn btn-burgundy btn-sm">
+                Paketi Seç →
+              </a>
+            </div>
+          </div>
+        </article>
+        {% endfor %}
+      </div>
+    </div>
+  </section>
+{% endblock %}

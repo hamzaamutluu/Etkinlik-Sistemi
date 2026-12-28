@@ -1,0 +1,97 @@
+{% extends "base.html" %}
+{% block title %}Kurumsal, Süreç &amp; İSG Standartları | AhmOrganizasyon{% endblock %}
+
+{% block content %}
+  <div class="page-banner">
+    <div class="container">
+      <div class="breadcrumb"><a href="/">Ana Sayfa</a> <span>›</span> <span>Kurumsal &amp; İSG</span></div>
+      <h1 class="section-title">
+        Kurumsal Vizyon, <span class="serif-italic" style="color:var(--champagne);">İş Akışı ve İSG.</span>
+      </h1>
+      <p style="color:rgba(250,246,240,0.82); max-width:650px; margin-top:10px;">
+        Aşağıdaki sekme butonlarına tıklayarak AhmOrganizasyon'un çalışma adımlarını, İş Sağlığı ve Güvenliği (İSG) protokollerini ve sıkça sorulan soruları inceleyin.
+      </p>
+    </div>
+  </div>
+
+  <section style="background:var(--off-white); padding-top:52px;">
+    <div class="container">
+      <!-- Interactive Section Switcher Buttons -->
+      <div class="topic-btn-row" style="margin-bottom:32px;">
+        <button type="button" class="topic-switch-btn active" data-about-btn="surec" onclick="activateAboutTab('surec', this)">01 • 4 Adımlı Organizasyon Süreci</button>
+        <button type="button" class="topic-switch-btn" data-about-btn="isg" onclick="activateAboutTab('isg', this)">02 • İSG &amp; Teknik Güvenlik</button>
+        <button type="button" class="topic-switch-btn" data-about-btn="sss" onclick="activateAboutTab('sss', this)">03 • Sıkça Sorulan Sorular</button>
+      </div>
+
+      <!-- TAB 1: 4 ADIMLI SÜREÇ -->
+      <div class="topic-panel active" id="about-tab-surec">
+        <div class="standards-grid">
+          <div class="std-card">
+            <span class="std-num">01</span>
+            <h4>İhtiyaç &amp; Konsept Analizi</h4>
+            <p>Düğün, doğum günü, gala yemeği, mezuniyet veya kurumsal zirvenizin kişi sayısına ve ruhuna uygun mekan ve bütçe planını çıkarıyoruz.</p>
+          </div>
+          <div class="std-card">
+            <span class="std-num">02</span>
+            <h4>Sofra, Sahne &amp; Çiçek Tasarımı</h4>
+            <p>Bordo ve kırık beyaz imza estetiğimizle masa tekstili, canlı çiçek aranjmanı, menü tadımı ve sahne ışıklandırmasını hazırlıyoruz.</p>
+          </div>
+          <div class="std-card">
+            <span class="std-num">03</span>
+            <h4>Dijital Davetiye &amp; LCV Otomasyonu</h4>
+            <p>Kişiye özel 3B dijital davetiye ve AHM-XXX takip koduyla misafirlerinizin LCV yanıtlarını ve menü notlarını canlı topluyoruz.</p>
+          </div>
+          <div class="std-card">
+            <span class="std-num">04</span>
+            <h4>Kusursuz Saha &amp; Reji Yönetimi</h4>
+            <p>Etkinlik günü karşılama ekibi, şef servisi, ses/ışık rejisi ve profesyonel fotoğraf-klip ekibimizle tüm akışı yönetiyoruz.</p>
+          </div>
+        </div>
+      </div>
+
+      <!-- TAB 2: İSG STANDARTLARI -->
+      <div class="topic-panel" id="about-tab-isg">
+        <div class="standards-grid">
+          <div class="std-card">
+            <span class="std-num">İSG-1</span>
+            <h4>Sahne &amp; Elektrik Güvenliği</h4>
+            <p>Tüm truss, LED ekran ve ses kuleleri statik yük sertifikalı kurulur; jeneratör ve enerji hatları kaçak akım korumalı denetlenir.</p>
+          </div>
+          <div class="std-card">
+            <span class="std-num">İSG-2</span>
+            <h4>Kalabalık &amp; Acil Çıkış Planı</h4>
+            <p>Düğün salonu, mezuniyet balosu ve konserlerde kapasite limitleri yazılım üzerinden kontrol edilir, acil tahliye koridorları açık tutulur.</p>
+          </div>
+          <div class="std-card">
+            <span class="std-num">İSG-3</span>
+            <h4>Gıda Güvenliği &amp; Hijyen</h4>
+            <p>Yemek etkinlikleri, gala menüleri ve doğum günü pastaları soğuk zincir ve ISO 22000 gıda güvenliği standartlarında servis edilir.</p>
+          </div>
+          <div class="std-card">
+            <span class="std-num">İSG-4</span>
+            <h4>Sağlık &amp; Yangın Önlemleri</h4>
+            <p>İç mekan volkan/ışık efektlerinde soğuk kıvılcım (cold spark) teknolojisi kullanılır; büyük etkinliklerde sağlık ekibi hazır bulunur.</p>
+          </div>
+        </div>
+      </div>
+
+      <!-- TAB 3: SSS -->
+      <div class="topic-panel" id="about-tab-sss">
+        <div style="display:grid; gap:16px; max-width:860px;">
+          <div class="std-card">
+            <h4>300 kişi üzeri düğün, mezuniyet veya yemek davetlerinde indirim var mı?</h4>
+            <p>Evet! Planla &amp; Teklif Al sekmesindeki algoritmik bütçe motorumuz 300 ve üzeri davetli sayısında kişi başı maliyete otomatik olarak <strong>%10 ölçek avantajı</strong> uygular.</p>
+          </div>
+          <div class="std-card">
+            <h4>Oluşturduğum etkinliğin davetiyesini misafirlerimle nasıl paylaşırım?</h4>
+            <p>Etkinliğinizi kaydettiğinizde üretilen <strong>AHM-XXX</strong> kodunu misafirlerinize iletmeniz yeterlidir; Davetiye &amp; LCV sekmesinden davetiyeyi açıp katılım bildirebilirler.</p>
+          </div>
+          <div class="std-card">
+            <h4>Yemek etkinliği ve düğün paketlerinde menü değişikliği yapılabiliyor mu?</h4>
+            <p>Tüm gala, düğün ve doğum günü paketlerimizde vejetaryen, vegan, çocuk menüsü ve alerjen hassasiyetlerine özel alternatifler LCV notlarıyla takip edilmektedir.</p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+{% endblock %}
